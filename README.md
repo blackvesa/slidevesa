@@ -1,10 +1,24 @@
+<!-- file-path: README.md -->
+
 # SlideVesa
 
 An interactive web presentation experience for the PermittaPortal leave management system concept.
 
 ## Project status
 
-Sprint 2 — Presentation Shell & Navigation accepted. Sprint 3 — Scroll & Content Animation Engine is next.
+Sprint 3 — Scroll & Content Animation Engine accepted.
+
+Sprint 4 — Layered 2.5D Scene Production is next.
+
+| Sprint / Gate | Status |
+|---|---|
+| Sprint 0 — Firebase Project Initialization | PASSED |
+| Sprint 1 — Monorepo & Project Foundation | PASSED |
+| Sprint 2 — Presentation Shell & Navigation | PASSED |
+| Sprint 3 — Scroll & Content Animation Engine | PASSED |
+| Gate A — Foundation | PASSED |
+| Gate B — Presentation Engine | PASSED |
+| Sprint 4 — Layered 2.5D Scene Production | NEXT |
 
 ## Technology stack
 
@@ -18,7 +32,11 @@ A monorepo-ready modular frontend monolith in `apps/presentation`.
 - `/slide1` through `/slide6` — one persistent presentation shell with native document scrolling, a central registry and shared navigation.
 - Unmatched paths — independent application-level 404 view; Firebase SPA fallback normally returns HTTP 200.
 - Explicit navigation creates history entries; passive scrolling replaces the current entry. Back/Forward and refresh restore scene starts.
-- ScrollTrigger timelines and dynamic content animation are reserved for Sprint 3; 2.5D scenes are reserved for Sprint 4.
+- GSAP ScrollTrigger provides reversible, weighted content timelines.
+- Scene geometry and navigation readiness are coordinated through a central registry.
+- Background, effects, overlay and foreground content are independently structured.
+- Reduced-motion and insufficient-space conditions use a readable normal-flow fallback.
+- Production 2.5D scenes are reserved for Sprint 4.
 
 ## Local development
 
@@ -46,6 +64,7 @@ Firebase Hosting target: `presentation`. Live URL: https://sunumvesacons.web.app
 - [Sprint 0 — Firebase Project Initialization](docs/Sprint0.md)
 - [Sprint 1 — Monorepo & Project Foundation](docs/Sprint1.md)
 - [Sprint 2 — Presentation Shell & Navigation](docs/Sprint2.md)
+- [Sprint 3 — Scroll & Content Animation Engine](docs/Sprint3.md)
 
 ## Project scope
 

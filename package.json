@@ -1,0 +1,15 @@
+{
+  "name": "slidevesa",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Interactive presentation experience for PermittaPortal",
+  "workspaces": [
+    "apps/presentation"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/presentation --",
+    "build": "npm run build --workspace=apps/presentation",
+    "preview": "npm run preview --workspace=apps/presentation --",
+    "lint": "npm run lint --workspace=apps/presentation"
+  }
+}

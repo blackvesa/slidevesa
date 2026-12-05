@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "sunumvesa"
+  },
+  "targets": {
+    "sunumvesa": {
+      "hosting": {
+        "presentation": [
+          "sunumvesacons"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

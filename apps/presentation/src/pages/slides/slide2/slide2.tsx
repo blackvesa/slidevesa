@@ -1,9 +1,7 @@
+import SlideSection from '../../../components/presentation/SlideSection'
+import { slide2Content } from '../../../content/slide2.content'
 import './slide2.css'
 
 export default function Slide2() {
-  return (
-    <section className="slide2" aria-labelledby="slide2-title">
-      <h1 id="slide2-title" tabIndex={-1}>Requirement Analysis</h1>
-    </section>
-  )
+  return <SlideSection id="slide2" title="Requirement Analysis" steps={slide2Content} />
 }

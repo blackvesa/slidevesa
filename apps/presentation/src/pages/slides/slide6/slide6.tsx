@@ -1,9 +1,7 @@
+import SlideSection from '../../../components/presentation/SlideSection'
+import { slide6Content } from '../../../content/slide6.content'
 import './slide6.css'
 
 export default function Slide6() {
-  return (
-    <section className="slide6" aria-labelledby="slide6-title">
-      <h1 id="slide6-title" tabIndex={-1}>Thank You</h1>
-    </section>
-  )
+  return <SlideSection id="slide6" title="Thank You" steps={slide6Content} />
 }

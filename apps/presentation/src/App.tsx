@@ -14,6 +14,10 @@ export default function App() {
     <PresentationShell
       activeSlideIndex={route.slide.index}
       registerSection={navigation.registerSection}
+      registry={navigation.registry}
+      onGeometryChange={navigation.onGeometryChange}
+      isNavigating={navigation.isNavigating}
+      reducedMotion={navigation.reducedMotion}
       onPrevious={navigation.previous}
       onNext={navigation.next}
       onHome={navigation.goHome}

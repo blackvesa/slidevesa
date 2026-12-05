@@ -4,10 +4,13 @@ import {
   canonicalizeCurrentLocation, getActiveSlide, getRouteTitle, getSectionStart,
   HOME_ROUTE, isEditableTarget, jumpInstantly, resolveRoute, resolveSlide, sameRoute, writeRoute,
 } from '../engine/navigationEngine'
+import { SceneRegistry } from '../engine/sceneRegistry'
+import { ScrollTrigger } from '../engine/gsap.config'
 import type { HistoryAction, NavigationSource, NavigationState, PresentationRoute } from '../types/presentation.types'
 
 const MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 const MAX_PLACEMENT_FRAMES = 24
+const GEOMETRY_TIMEOUT = 2000
 const POSITION_TOLERANCE = 2
 
 interface Placement {
@@ -16,10 +19,12 @@ interface Placement {
   focusHeading: boolean
   attempts: number
   lastTop: number | null
+  generation: number | null
+  waitingSince: number | null
 }
 
 function makePlacement(route: PresentationRoute, source: NavigationSource, focusHeading: boolean): Placement {
-  return { route, source, focusHeading, attempts: 0, lastTop: null }
+  return { route, source, focusHeading, attempts: 0, lastTop: null, generation: null, waitingSince: null }
 }
 
 function initialState(): NavigationState {
@@ -34,10 +39,12 @@ function initialState(): NavigationState {
 
 export function usePresentationNavigation() {
   const [state, setState] = useState(initialState)
+  const [registry] = useState(() => new SceneRegistry())
   const current = useRef(state)
   const sections = useRef(new Map<number, HTMLElement>())
   const pending = useRef<Placement | null>(null)
   const frame = useRef<number | null>(null)
+  const readinessTimer = useRef<number | null>(null)
 
   const publish = useCallback((next: NavigationState) => {
     current.current = next
@@ -49,57 +56,88 @@ export function usePresentationNavigation() {
     else sections.current.delete(index)
   }, [])
 
-  // Exactly one scheduled frame. The current transaction object is the generation token;
-  // a newer input replaces it, so queued work always observes the latest target.
+  const clearReadinessTimer = useCallback(() => {
+    if (readinessTimer.current !== null) window.clearTimeout(readinessTimer.current)
+    readinessTimer.current = null
+  }, [])
+
+  // Single route-writing frame; controller callbacks only request this frame.
   const schedule = useCallback(function scheduleFrame() {
     if (frame.current !== null) return
     frame.current = window.requestAnimationFrame(() => {
       frame.current = null
       const job = pending.current
+      let geometry = registry.getSnapshot()
       if (job) {
+        const slide = job.route.kind === 'slide' ? job.route.slide : null
+        if (slide && !geometry && !registry.canUseDomRecovery()) {
+          job.waitingSince ??= performance.now()
+          const remaining = GEOMETRY_TIMEOUT - (performance.now() - job.waitingSince)
+          if (remaining > 0) {
+            if (readinessTimer.current === null) readinessTimer.current = window.setTimeout(() => {
+              readinessTimer.current = null
+              scheduleFrame()
+            }, remaining)
+            return // No placement attempts spent while geometry is unavailable.
+          }
+          registry.requestFallback()
+          geometry = registry.getSnapshot()
+          if (!geometry && !registry.canUseDomRecovery()) {
+            pending.current = null
+            clearReadinessTimer()
+            console.warn('SlideVesa: geometry unavailable; navigation unlocked.')
+            publish({ ...current.current, isNavigating: false })
+            return
+          }
+        }
+        clearReadinessTimer()
+        if (slide && geometry) {
+          registry.takeRestoration() // Explicit latest-wins navigation beats refresh restoration.
+          if (job.generation !== geometry.generation) {
+            job.generation = geometry.generation
+            job.attempts = 0
+            job.lastTop = null
+          }
+        }
+        job.waitingSince = null
         job.attempts += 1
-        const node = job.route.kind === 'slide'
-          ? sections.current.get(job.route.slide.index)
+        const node = slide ? sections.current.get(slide.index)
           : document.querySelector<HTMLElement>(`[data-static-view="${job.route.kind}"]`)
         const connected = Boolean(node?.isConnected)
         const top = connected && node
-          ? (job.route.kind === 'slide' ? getSectionStart(node) : 0)
+          ? (slide ? getSectionStart(node, geometry ?? undefined, slide.index) : 0)
           : null
         if (top !== null && node) {
           const aligned = Math.abs(window.scrollY - top) <= POSITION_TOLERANCE
           const stable = job.lastTop !== null && Math.abs(job.lastTop - top) <= POSITION_TOLERANCE
-          const visible = job.route.kind !== 'slide' || (
-            node.getBoundingClientRect().bottom > 0 && node.getBoundingClientRect().top < window.innerHeight
-          )
-          if (aligned && stable && visible) {
+          const visible = !slide || (node.getBoundingClientRect().bottom > 0 && node.getBoundingClientRect().top < window.innerHeight)
+          const selected = !slide || getActiveSlide(sections.current, geometry ?? undefined) === slide.index
+          if (aligned && stable && visible && selected) {
             pending.current = null
-            if (job.focusHeading) {
-              const heading = node.querySelector<HTMLElement>('h1, [data-route-heading]')
-              heading?.focus({ preventScroll: true })
-            }
+            if (slide) registry.noteScroll(window.scrollY)
+            if (job.focusHeading) node.querySelector<HTMLElement>('h1, [data-route-heading]')?.focus({ preventScroll: true })
             publish({ ...current.current, route: job.route, navigationSource: job.source, isNavigating: false })
             return
           }
           job.lastTop = top
-          if (!aligned) jumpInstantly(top)
+          // Always synchronize the first frame, including a same-position jump.
+          if (!aligned || !stable) {
+            jumpInstantly(top)
+            if (geometry?.mode === 'motion') ScrollTrigger.update()
+          }
         }
         if (job.attempts < MAX_PLACEMENT_FRAMES) {
           scheduleFrame()
           return
         }
-        // Bounded failure: unlock and reconcile actual visible scene if possible.
         pending.current = null
         let route = resolveRoute(location.pathname)
-        if (route.kind === 'slide') {
-          const active = getActiveSlide(sections.current)
+        if (route.kind === 'slide' && (geometry || registry.canUseDomRecovery())) {
+          const active = getActiveSlide(sections.current, geometry ?? undefined)
           const actual = active === null ? null : resolveSlide(active)
           if (actual) {
-            try {
-              writeRoute(actual, 'replace')
-              route = actual
-            } catch (error) {
-              console.warn('SlideVesa: history reconciliation failed.', error)
-            }
+            try { writeRoute(actual, 'replace'); route = actual }
+            catch (error) { console.warn('SlideVesa: history reconciliation failed.', error) }
           }
         }
         console.warn('SlideVesa: section placement did not settle; navigation unlocked.')
@@ -107,8 +145,14 @@ export function usePresentationNavigation() {
         return
       }
 
-      if (current.current.route.kind !== 'slide') return
-      const index = getActiveSlide(sections.current)
+      if (current.current.route.kind !== 'slide' || (!geometry && !registry.canUseDomRecovery())) return
+      const restored = registry.takeRestoration()
+      if (restored !== null && Math.abs(window.scrollY - restored) > POSITION_TOLERANCE) {
+        jumpInstantly(restored)
+        if (geometry?.mode === 'motion') ScrollTrigger.update()
+      }
+      registry.noteScroll(window.scrollY)
+      const index = getActiveSlide(sections.current, geometry ?? undefined, current.current.route.slide.index)
       const route = index === null ? null : resolveSlide(index)
       if (!route || sameRoute(route, current.current.route)) return
       try {
@@ -118,26 +162,25 @@ export function usePresentationNavigation() {
         console.warn('SlideVesa: passive route update failed.', error)
       }
     })
-  }, [publish])
+  }, [publish, registry, clearReadinessTimer])
 
   const navigate = useCallback((route: PresentationRoute, source: NavigationSource, action: HistoryAction) => {
     const previous = current.current.route
     if (action === 'push' && sameRoute(route, previous)) return false
-    // Keep an existing valid placement if History API rejects the new request.
     const oldJob = pending.current
     const focusHeading = previous.kind !== route.kind || source === 'history'
     pending.current = makePlacement(route, source, focusHeading)
-    try {
-      writeRoute(route, action)
-    } catch (error) {
+    try { writeRoute(route, action) }
+    catch (error) {
       pending.current = oldJob
       console.warn('SlideVesa: navigation history update failed.', error)
       return false
     }
+    clearReadinessTimer()
     publish({ ...current.current, route, navigationSource: source, isNavigating: true })
     schedule()
     return true
-  }, [publish, schedule])
+  }, [publish, schedule, clearReadinessTimer])
 
   const goToSlide = useCallback((index: number, source: NavigationSource = 'button') => {
     const route = resolveSlide(index)
@@ -188,42 +231,28 @@ export function usePresentationNavigation() {
       history.scrollRestoration = previousRestoration
       if (frame.current !== null) window.cancelAnimationFrame(frame.current)
       frame.current = null
+      clearReadinessTimer()
       pending.current = null
     }
-  }, [navigate, publish, schedule])
+  }, [navigate, publish, schedule, clearReadinessTimer])
 
   const mode = state.route.kind
   useLayoutEffect(() => {
     if (mode === 'slide') {
       const onScroll = () => schedule()
-      const onResize = () => {
-        const snapshot = current.current
-        if (snapshot.route.kind !== 'slide') return
-        if (!pending.current) {
-          pending.current = makePlacement(snapshot.route, snapshot.navigationSource, false)
-          publish({ ...snapshot, isNavigating: true })
-        }
-        schedule()
-      }
       const onKeyDown = (event: KeyboardEvent) => {
         if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || isEditableTarget(event.target)) return
         const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
         if (delta && move(delta, 'keyboard')) event.preventDefault()
       }
       window.addEventListener('scroll', onScroll, { passive: true })
-      window.addEventListener('resize', onResize)
-      document.addEventListener('fullscreenchange', onResize)
       window.addEventListener('keydown', onKeyDown)
       return () => {
         window.removeEventListener('scroll', onScroll)
-        window.removeEventListener('resize', onResize)
-        document.removeEventListener('fullscreenchange', onResize)
         window.removeEventListener('keydown', onKeyDown)
       }
     }
-
-    // Route-scoped lock, only if the entire static view fits. Zoom/short screens
-    // can scroll for readability. Restore the prior inline style on every exit.
+    // Original route-scoped static view lock, unchanged.
     const html = document.documentElement
     const oldOverflow = html.style.overflowY
     const view = document.querySelector<HTMLElement>(`[data-static-view="${mode}"]`)
@@ -240,7 +269,7 @@ export function usePresentationNavigation() {
       window.removeEventListener('resize', updateLock)
       html.style.overflowY = oldOverflow
     }
-  }, [mode, move, publish, schedule])
+  }, [mode, move, schedule])
 
   useEffect(() => {
     document.title = getRouteTitle(state.route)
@@ -250,6 +279,7 @@ export function usePresentationNavigation() {
     ...state,
     activeSlideIndex: state.route.kind === 'slide' ? state.route.slide.index : null,
     isPresentationActive: mode === 'slide',
+    registry, onGeometryChange: schedule,
     registerSection,
     start, previous, next, goHome, goToSlide,
   }

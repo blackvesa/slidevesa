@@ -1,5 +1,7 @@
 import { SLIDES } from '../config/slides.config'
 import type { HistoryAction, PresentationRoute, SectionMap } from '../types/presentation.types'
+import { resolveGeometryScene } from './sceneRegistry'
+import type { GeometrySnapshot } from './sceneRegistry'
 
 export const HOME_ROUTE = { kind: 'home', path: '/' } as const
 
@@ -36,14 +38,16 @@ export function getRouteTitle(route: PresentationRoute): string {
   return `${route.slide.title} | SlideVesa`
 }
 
-// Sprint 3 seam: replace the anchor/active-scene geometry here, not History API.
-export function getSectionStart(element: HTMLElement): number {
-  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
-  const top = element.getBoundingClientRect().top + window.scrollY
+// Measured pin geometry is authoritative in motion mode. Raw DOM is allowed
+// only for an explicitly unpinned recovery path.
+export function getSectionStart(element: HTMLElement, geometry?: GeometrySnapshot, index?: number): number {
+  const maxScroll = geometry?.maxScroll ?? Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+  const top = geometry?.scenes.find((scene) => scene.index === index)?.start ?? element.getBoundingClientRect().top + window.scrollY
   return Math.max(0, Math.min(top, maxScroll))
 }
 
-export function getActiveSlide(sections: SectionMap): number | null {
+export function getActiveSlide(sections: SectionMap, geometry?: GeometrySnapshot, previous?: number): number | null {
+  if (geometry) return resolveGeometryScene(geometry, window.scrollY, previous)
   const line = window.innerHeight / 2
   let nearest: number | null = null
   let best = Number.POSITIVE_INFINITY

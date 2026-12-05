@@ -1,0 +1,74 @@
+/* Default is readable normal flow. Motion layout is opt-in after fit validation. */
+.presentation-shell { overflow-anchor: none; }
+.scene-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: var(--scene-viewport, 100vh);
+  padding: clamp(20px, 4vh, 44px) clamp(16px, 5vw, 88px) 104px;
+  color: var(--color-foreground);
+  background: var(--scene-color, #30343c);
+}
+.scene-background, .scene-effects, .scene-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.scene-background { z-index: var(--z-background); background: radial-gradient(ellipse at 80% 20%, #ffffff14, transparent 58%); }
+.scene-effects { z-index: var(--z-effects); }
+.scene-overlay { z-index: var(--z-overlay); background: linear-gradient(135deg, #07111f80, #0b172333); }
+.scene-orbit {
+  position: absolute;
+  right: 6%; top: 8%;
+  width: clamp(140px, 28vw, 380px); aspect-ratio: 1;
+  border: 1px solid #ffffff40; border-radius: 48% 52% 60% 40%;
+  animation: scene-orbit 12s linear infinite;
+  animation-play-state: paused;
+}
+@keyframes scene-orbit { to { transform: rotate(360deg); } }
+.presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-scene-active="true"] .scene-orbit { animation-play-state: running; }
+.scene-inner {
+  position: relative;
+  z-index: var(--z-content);
+  width: 100%; max-width: 1280px; min-width: 0; margin-inline: auto;
+  display: grid; gap: clamp(14px, 3vh, 30px);
+  overflow-wrap: anywhere;
+}
+.scene-inner h1 { margin: 0; }
+.scene-stage[data-has-content="false"] .scene-inner { text-align: center; }
+.slide-content { display: grid; gap: 24px; min-width: 0; }
+.content-step {
+  min-width: 0;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(16px, 3vw, 42px);
+  padding: clamp(16px, 2.5vw, 34px);
+  background: #0b1424bd; border: 1px solid #ffffff29; border-radius: 20px;
+}
+.content-step--image-text .content-step__media { grid-column: 1; grid-row: 1; }
+.content-step--image-text .content-step__text { grid-column: 2; grid-row: 1; }
+.content-step--text-only { grid-template-columns: minmax(0, 1fr); }
+.content-step__text { display: grid; gap: 12px; min-width: 0; }
+.content-step h2 { font-size: clamp(1.3rem, 2.5vw, 2.3rem); line-height: 1.18; font-weight: 650; }
+.content-step p, .content-step li { font-size: clamp(1rem, 1.3vw, 1.25rem); line-height: 1.55; }
+.content-step ul { list-style: disc; padding-inline-start: 1.35em; }
+.content-step li + li { margin-top: 5px; }
+.content-step__media { min-width: 0; aspect-ratio: 16 / 9; background: #122035; border-radius: 12px; overflow: clip; }
+.content-step__media img { width: 100%; height: 100%; object-fit: contain; }
+.content-step__image-fallback { display: grid; height: 100%; place-items: center; padding: 12px; color: var(--color-muted); }
+/* All overlapped cards contribute their natural height to the grid fit check. */
+.presentation-shell[data-scroll-mode="motion"] .scene-stage {
+  height: var(--scene-viewport); min-height: var(--scene-viewport);
+  grid-template-rows: minmax(0, 1fr); overflow: clip;
+}
+.presentation-shell[data-scroll-mode="motion"] .slide-content { gap: 0; }
+.presentation-shell[data-scroll-mode="motion"] .content-step { grid-area: 1 / 1; align-self: center; }
+@media (max-width: 899px) {
+  .content-step { grid-template-columns: minmax(0, 1fr); }
+  .content-step--image-text .content-step__text, .content-step--image-text .content-step__media { grid-column: auto; grid-row: auto; }
+  .content-step--image-text .content-step__media { order: -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-orbit { animation: none !important; }
+}

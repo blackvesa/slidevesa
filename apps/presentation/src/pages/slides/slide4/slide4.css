@@ -1,11 +1,1 @@
-.slide4 {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 32px 32px 100px;
-  background-color: #40365d;
-  color: var(--color-foreground);
-  text-align: center;
-}
+.slide4 { --scene-color: #40365d; }

@@ -1,0 +1,48 @@
+/* file-path: apps/presentation/src/components/scenes/shared/sceneVisuals.css */
+/* Artwork only. Never size or transform a stage, spacer, carrier or surface. */
+.sv-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: hidden;
+  pointer-events: none;
+  --sv-smoke-duration: 8s;
+  --sv-cloud-duration: 24s;
+  --sv-rotor-duration: 12s;
+  --sv-sway-duration: 6s;
+  --sv-idle-duration: 5s;
+  --sv-gesture-duration: 4s;
+  --sv-screen-duration: 4s;
+}
+.presentation-shell[data-scroll-mode="flow"] .sv-canvas {
+  height: min(100%, 100svh);
+}
+.sv-smoke { animation: sv-smoke-rise var(--sv-smoke-duration, 8s) ease-in-out infinite; }
+.sv-cloud { animation: sv-cloud-drift var(--sv-cloud-duration, 24s) ease-in-out infinite; }
+.sv-rotor { transform-box: fill-box; transform-origin: center; animation: sv-rotor-spin var(--sv-rotor-duration, 12s) linear infinite; }
+.sv-sway { transform-box: fill-box; transform-origin: center bottom; animation: sv-nature-sway var(--sv-sway-duration, 6s) ease-in-out infinite; }
+.sv-worker-idle { animation: sv-worker-idle var(--sv-idle-duration, 5s) ease-in-out infinite; }
+.sv-worker-gesture { transform-box: fill-box; transform-origin: center; animation: sv-worker-gesture var(--sv-gesture-duration, 4s) ease-in-out infinite; }
+.sv-screen-pulse { animation: sv-screen-pulse var(--sv-screen-duration, 4s) ease-in-out infinite; }
+.sv-home-pulse { animation: sv-home-pulse 3s ease-in-out infinite; }
+/* Default closed, including before provider attachment and after cleanup. */
+.sv-motion { animation-play-state: paused; }
+.presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"]
+  .presentation-shell__scene[data-scene-active="true"][data-sv-motion="running"]:not([data-transition-role]) .sv-motion {
+  animation-play-state: running;
+}
+.homepage[data-static-view="home"][data-sv-motion="running"] .sv-motion { animation-play-state: running; }
+.homepage[data-static-view="home"][data-sv-motion="static"] .sv-motion,
+.presentation-shell[data-scroll-mode="flow"] .sv-motion,
+.presentation-shell__scene[data-sv-motion="static"] .sv-motion { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sv-motion { animation: none !important; } }
+@keyframes sv-smoke-rise { 0% { transform: translate(0,0); opacity: .55; } 30% { opacity: 1; } 100% { transform: translate(-16px,-36px); opacity: 0; } }
+@keyframes sv-cloud-drift { 0%,100% { transform: translateX(0); } 50% { transform: translateX(24px); } }
+@keyframes sv-rotor-spin { to { transform: rotate(360deg); } }
+@keyframes sv-nature-sway { 0%,100% { transform: rotate(0); } 50% { transform: rotate(2deg); } }
+@keyframes sv-worker-idle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes sv-worker-gesture { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+@keyframes sv-screen-pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes sv-home-pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.035); opacity: .85; } }

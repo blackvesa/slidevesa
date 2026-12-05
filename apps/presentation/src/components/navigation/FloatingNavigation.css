@@ -1,0 +1,54 @@
+.floating-navigation {
+  position: fixed;
+  right: clamp(12px, 2.5vw, 36px);
+  bottom: clamp(12px, 2.5vh, 36px);
+  z-index: var(--z-navigation);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid rgba(141, 188, 228, 0.32);
+  border-radius: 15px;
+  background: rgba(12, 20, 36, 0.78);
+  color: #f1f5f9;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  opacity: 0.86;
+  transition: opacity 160ms ease, background-color 160ms ease;
+}
+
+.floating-navigation:hover,
+.floating-navigation:focus-within {
+  opacity: 1;
+  background: #0c1424;
+}
+
+.floating-navigation__counter {
+  padding: 0 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.floating-navigation button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 9px;
+  color: inherit;
+  background: transparent;
+}
+
+.floating-navigation button:not(:disabled):hover {
+  background: rgba(141, 188, 228, 0.18);
+}
+
+.floating-navigation button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+@media (max-width: 400px) {
+  .floating-navigation__counter { display: none; }
+}

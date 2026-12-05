@@ -1,0 +1,23 @@
+.presentation-shell {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+}
+
+.presentation-shell__scene {
+  position: relative;
+  min-width: 0;
+}
+
+.presentation-shell__scene h1 {
+  max-width: 100%;
+  font-size: clamp(2rem, 4.5vw, 5rem);
+  line-height: 1.12;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.presentation-shell__scene h1:focus:not(:focus-visible) {
+  outline: none;
+}

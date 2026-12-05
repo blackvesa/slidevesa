@@ -1,37 +1,20 @@
-import { Layers3 } from 'lucide-react'
 import './homepage.css'
 
-export default function Homepage() {
+interface HomepageProps {
+  onStart: () => void
+}
+
+export default function Homepage({ onStart }: HomepageProps) {
   return (
-    <main className="homepage">
-      <section
-        className="homepage__panel"
-        aria-labelledby="foundation-title"
-      >
-        <div className="homepage__icon" aria-hidden="true">
-          <Layers3 size={36} strokeWidth={1.5} />
-        </div>
-
-        <p className="homepage__eyebrow text-accent">
-          SLIDEVESA / FOUNDATION
-        </p>
-
-        <h1 id="foundation-title" className="homepage__title">
-          SlideVesa
-        </h1>
-
-        <p className="homepage__subtitle">
-          PermittaPortal Presentation
-        </p>
-
-        <div className="homepage__status" role="status">
-          <span className="homepage__status-indicator" />
-          Foundation initialized
-        </div>
-
-        <p className="homepage__description">
-          React, TypeScript, Vite, Tailwind CSS and GSAP
-        </p>
+    <main className="homepage" data-static-view="home" lang="en" aria-labelledby="homepage-title">
+      <section className="homepage__panel">
+        <p className="homepage__eyebrow">SLIDEVESA / PRESENTATION</p>
+        <h1 id="homepage-title" tabIndex={-1} className="homepage__title">SlideVesa</h1>
+        <p className="homepage__subtitle">PermittaPortal Presentation</p>
+        <button className="homepage__start" type="button" aria-label="Start presentation" onClick={onStart} data-decorative-motion>
+          <span aria-hidden="true">V</span>
+        </button>
+        <p className="homepage__hint">Click to start</p>
       </section>
     </main>
   )

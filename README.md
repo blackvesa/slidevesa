@@ -1,49 +1,35 @@
 # SlideVesa
 
-An interactive web presentation experience for the PermittaPortal
-leave management system concept.
+An interactive web presentation experience for the PermittaPortal leave management system concept.
 
-## Project Status
+## Project status
 
-Sprint 1 - Project Foundation.
+Sprint 2 — Presentation Shell & Navigation. Acceptance is recorded in the sprint reports.
 
-The initial application establishes the development environment,
-workspace architecture, shared styling system and hosting configuration.
+## Technology stack
 
-## Technology Stack
-
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- GSAP
-- Lucide React
-- npm Workspaces
-- Firebase Hosting
+React · TypeScript · Vite · Tailwind CSS · GSAP · Lucide React · npm Workspaces · Firebase Hosting.
 
 ## Architecture
 
-SlideVesa is organized as a monorepo-ready modular frontend monolith.
+A monorepo-ready modular frontend monolith in `apps/presentation`.
 
-The presentation application is located in `apps/presentation`.
+- `/` — standalone start page.
+- `/slide1` through `/slide6` — one persistent presentation shell with native document scrolling, a central registry and shared navigation.
+- Unmatched paths — independent application-level 404 view; Firebase SPA fallback normally returns HTTP 200.
+- Explicit navigation creates history entries; passive scrolling replaces the current entry. Back/Forward and refresh restore scene starts.
+- ScrollTrigger timelines and dynamic content animation are reserved for Sprint 3; 2.5D scenes are reserved for Sprint 4.
 
-Each presentation scene has its own component and stylesheet.
-Shared navigation and animation infrastructure will be implemented
-in subsequent development sprints.
+## Local development
 
-## Local Development
-
-Install dependencies from the root directory:
+From the repository root:
 
     npm ci
-
-Start the development server:
-
     npm run dev
 
 Development URL: http://127.0.0.1:5173
 
-## Production Build
+## Production build
 
     npm run lint
     npm run build
@@ -53,15 +39,13 @@ Preview URL: http://127.0.0.1:4173
 
 ## Hosting
 
-Firebase Hosting target: presentation
+Firebase Hosting target: `presentation`. Live URL: https://sunumvesacons.web.app/
 
-Planned live presentation:
+## Development history
 
-https://sunumvesacons.web.app/
+- [Sprint 0 — Firebase Project Initialization](docs/Sprint0.md)
+- [Sprint 1 — Monorepo & Project Foundation](docs/Sprint1.md)
 
-## Project Scope
+## Project scope
 
-SlideVesa is a standalone presentation application.
-
-The actual PermittaPortal backend, database, authentication
-and business logic are not included in this repository.
+SlideVesa is a standalone presentation application. The actual PermittaPortal backend, database, authentication and business logic are not included in this repository.

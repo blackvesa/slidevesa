@@ -1,0 +1,17 @@
+.errorpage {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(20px, 4vw, 48px);
+  background: var(--color-canvas);
+}
+.errorpage__panel { display: grid; justify-items: center; gap: 18px; width: 100%; max-width: 720px; text-align: center; min-width: 0; }
+.errorpage__eyebrow { color: var(--color-accent); font-size: 12px; font-weight: 600; letter-spacing: 0.2em; }
+.errorpage__title { font-size: clamp(3rem, 9vw, 8rem); font-weight: 700; line-height: 1; letter-spacing: -0.055em; }
+.errorpage__title span { display: block; margin-top: 12px; font-size: clamp(1.4rem, 3vw, 2.5rem); letter-spacing: -0.025em; }
+.errorpage__description { color: var(--color-muted); font-size: clamp(1rem, 1.6vw, 1.25rem); }
+.errorpage__path { min-width: 0; max-width: 100%; color: var(--color-muted); font-size: 13px; overflow-wrap: anywhere; }
+.errorpage__path code { white-space: normal; overflow-wrap: anywhere; }
+.errorpage__home { display: inline-flex; justify-content: center; align-items: center; gap: 9px; margin-top: 8px; padding: 12px 20px; border: 1px solid var(--color-accent); border-radius: 12px; background: var(--color-surface); color: var(--color-foreground); font-weight: 600; }
+.errorpage__home:hover { background: #203a55; }

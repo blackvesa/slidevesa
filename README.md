@@ -4,7 +4,7 @@ An interactive web presentation experience for the PermittaPortal leave manageme
 
 ## Project status
 
-Sprint 2 — Presentation Shell & Navigation. Acceptance is recorded in the sprint reports.
+Sprint 2 — Presentation Shell & Navigation accepted. Sprint 3 — Scroll & Content Animation Engine is next.
 
 ## Technology stack
 
@@ -45,6 +45,7 @@ Firebase Hosting target: `presentation`. Live URL: https://sunumvesacons.web.app
 
 - [Sprint 0 — Firebase Project Initialization](docs/Sprint0.md)
 - [Sprint 1 — Monorepo & Project Foundation](docs/Sprint1.md)
+- [Sprint 2 — Presentation Shell & Navigation](docs/Sprint2.md)
 
 ## Project scope
 

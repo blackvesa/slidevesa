@@ -6,7 +6,7 @@ An interactive web presentation experience for the PermittaPortal leave manageme
 
 ## Project status
 
-Sprint 3 — Scroll & Content Animation Engine accepted.
+Sprint 3.5 — 3D Scene Transition Engine accepted.
 
 Sprint 4 — Layered 2.5D Scene Production is next.
 
@@ -16,6 +16,7 @@ Sprint 4 — Layered 2.5D Scene Production is next.
 | Sprint 1 — Monorepo & Project Foundation | PASSED |
 | Sprint 2 — Presentation Shell & Navigation | PASSED |
 | Sprint 3 — Scroll & Content Animation Engine | PASSED |
+| Sprint 3.5 — 3D Scene Transition Engine | PASSED |
 | Gate A — Foundation | PASSED |
 | Gate B — Presentation Engine | PASSED |
 | Sprint 4 — Layered 2.5D Scene Production | NEXT |
@@ -35,7 +36,13 @@ A monorepo-ready modular frontend monolith in `apps/presentation`.
 - GSAP ScrollTrigger provides reversible, weighted content timelines.
 - Scene geometry and navigation readiness are coordinated through a central registry.
 - Background, effects, overlay and foreground content are independently structured.
+- Full-scene 3D Perspective Page Turn transitions connect all five adjacent scene boundaries.
+- Scene transitions use deterministic, reversible native scroll progress with a 100vh target distance.
+- Toolbar and keyboard navigation retain instant placement behavior.
+- Visual carrier and surface wrappers isolate transition transforms from pinned stage geometry.
+- Transition rendering integrates with the existing navigation frame and registry lifecycle.
 - Reduced-motion and insufficient-space conditions use a readable normal-flow fallback.
+- Transition-specific failures retain native scene travel without unnecessarily disabling valid content pins.
 - Production 2.5D scenes are reserved for Sprint 4.
 
 ## Local development
@@ -65,6 +72,7 @@ Firebase Hosting target: `presentation`. Live URL: https://sunumvesacons.web.app
 - [Sprint 1 — Monorepo & Project Foundation](docs/Sprint1.md)
 - [Sprint 2 — Presentation Shell & Navigation](docs/Sprint2.md)
 - [Sprint 3 — Scroll & Content Animation Engine](docs/Sprint3.md)
+- [Sprint 3.5 — 3D Scene Transition Engine](docs/Sprint3.5.md)
 
 ## Project scope
 

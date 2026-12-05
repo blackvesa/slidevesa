@@ -1,3 +1,4 @@
+// file-path: apps/presentation/src/hooks/usePresentationNavigation.ts
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SLIDES } from '../config/slides.config'
 import {
@@ -45,6 +46,8 @@ export function usePresentationNavigation() {
   const pending = useRef<Placement | null>(null)
   const frame = useRef<number | null>(null)
   const readinessTimer = useRef<number | null>(null)
+  // A rounded explicit landing coordinate is not a passive transition frame.
+  const explicitLanding = useRef<{ y: number; generation: number | undefined } | null>(null)
 
   const publish = useCallback((next: NavigationState) => {
     current.current = next
@@ -69,6 +72,7 @@ export function usePresentationNavigation() {
       const job = pending.current
       let geometry = registry.getSnapshot()
       if (job) {
+        registry.resetTransition()
         const slide = job.route.kind === 'slide' ? job.route.slide : null
         if (slide && !geometry && !registry.canUseDomRecovery()) {
           job.waitingSince ??= performance.now()
@@ -114,7 +118,10 @@ export function usePresentationNavigation() {
           const selected = !slide || getActiveSlide(sections.current, geometry ?? undefined) === slide.index
           if (aligned && stable && visible && selected) {
             pending.current = null
-            if (slide) registry.noteScroll(window.scrollY)
+            if (slide) {
+              registry.noteScroll(window.scrollY)
+              explicitLanding.current = { y: window.scrollY, generation: geometry?.generation }
+            }
             if (job.focusHeading) node.querySelector<HTMLElement>('h1, [data-route-heading]')?.focus({ preventScroll: true })
             publish({ ...current.current, route: job.route, navigationSource: job.source, isNavigating: false })
             return
@@ -145,14 +152,26 @@ export function usePresentationNavigation() {
         return
       }
 
-      if (current.current.route.kind !== 'slide' || (!geometry && !registry.canUseDomRecovery())) return
+      if (current.current.route.kind !== 'slide' || (!geometry && !registry.canUseDomRecovery())) {
+        registry.resetTransition()
+        return
+      }
       const restored = registry.takeRestoration()
       if (restored !== null && Math.abs(window.scrollY - restored) > POSITION_TOLERANCE) {
         jumpInstantly(restored)
-        if (geometry?.mode === 'motion') ScrollTrigger.update()
       }
+      // GSAP's direct scrub and pin state must be current before composing planes.
+      if (geometry?.mode === 'motion') ScrollTrigger.update()
       registry.noteScroll(window.scrollY)
       const index = getActiveSlide(sections.current, geometry ?? undefined, current.current.route.slide.index)
+      const landing = explicitLanding.current
+      if (restored === null && landing && landing.y === window.scrollY && landing.generation === geometry?.generation) {
+        registry.resetTransition()
+      } else {
+        explicitLanding.current = null
+        registry.renderTransition(window.scrollY, index)
+      }
+      // Render above the sameRoute early return; visual progress is continuous.
       const route = index === null ? null : resolveSlide(index)
       if (!route || sameRoute(route, current.current.route)) return
       try {
@@ -177,10 +196,12 @@ export function usePresentationNavigation() {
       return false
     }
     clearReadinessTimer()
+    explicitLanding.current = null
+    registry.resetTransition()
     publish({ ...current.current, route, navigationSource: source, isNavigating: true })
     schedule()
     return true
-  }, [publish, schedule, clearReadinessTimer])
+  }, [publish, schedule, clearReadinessTimer, registry])
 
   const goToSlide = useCallback((index: number, source: NavigationSource = 'button') => {
     const route = resolveSlide(index)
@@ -233,8 +254,10 @@ export function usePresentationNavigation() {
       frame.current = null
       clearReadinessTimer()
       pending.current = null
+      explicitLanding.current = null
+      registry.resetTransition()
     }
-  }, [navigate, publish, schedule, clearReadinessTimer])
+  }, [navigate, publish, schedule, clearReadinessTimer, registry])
 
   const mode = state.route.kind
   useLayoutEffect(() => {

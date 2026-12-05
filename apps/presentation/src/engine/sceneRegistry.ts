@@ -1,3 +1,6 @@
+// file-path: apps/presentation/src/engine/sceneRegistry.ts
+import type { TransitionBridge } from '../types/transition.types'
+
 export interface StepGeometry {
   readonly id: string
   readonly start: number
@@ -88,8 +91,11 @@ export class SceneRegistry {
   private notify: (() => void) | null = null
   private fallback: (() => void) | null = null
   private lastY: number | null = null
+  private transition: TransitionBridge | null = null
 
   connect(notify: () => void, fallback: () => void): number {
+    this.resetTransition()
+    this.transition = null
     this.generation += 1
     this.domRecovery = false
     this.snapshot = null
@@ -105,8 +111,22 @@ export class SceneRegistry {
   getSnapshot(): GeometrySnapshot | null { return this.snapshot }
   canUseDomRecovery(): boolean { return this.domRecovery }
 
+  setTransitionBridge(lease: number, bridge: TransitionBridge): void {
+    if (!this.isCurrent(lease)) return
+    this.resetTransition()
+    this.transition = bridge
+  }
+
+  resetTransition(): void { this.transition?.reset() }
+
+  renderTransition(y: number, owner: number | null): void {
+    if (this.snapshot?.mode === 'motion') this.transition?.render(this.snapshot, y, owner)
+    else this.resetTransition()
+  }
+
   enableDomRecovery(lease: number): void {
     if (!this.isCurrent(lease)) return
+    this.resetTransition()
     this.domRecovery = true
     this.logical = null
     this.restoreTop = null
@@ -116,6 +136,7 @@ export class SceneRegistry {
 
   begin(lease: number): void {
     if (!this.isCurrent(lease)) return
+    this.resetTransition()
     if (this.snapshot && !this.logical) {
       const changedViewport = this.snapshot.viewport !== window.innerHeight
       this.logical = capture(this.snapshot, changedViewport ? this.lastY ?? window.scrollY : window.scrollY)
@@ -145,6 +166,8 @@ export class SceneRegistry {
 
   disconnect(lease: number): void {
     if (!this.isCurrent(lease)) return
+    this.resetTransition()
+    this.transition = null
     this.generation += 1
     this.domRecovery = false
     this.snapshot = null

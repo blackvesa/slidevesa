@@ -1,5 +1,8 @@
+// file-path: apps/presentation/src/engine/scrollEngine.ts
 import { gsap, ScrollTrigger } from './gsap.config'
 import { normalizeWeight } from '../types/content.types'
+import { createTransitionEngine } from './transitionEngine'
+import type { TransitionSceneRef } from '../types/transition.types'
 import type { GeometrySnapshot, SceneGeometry, SceneRegistry, StepGeometry } from './sceneRegistry'
 
 const BASE_STEP_VH = 0.85
@@ -9,10 +12,7 @@ const MIN_HEIGHT = 560
 const MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 interface CardRef { node: HTMLElement; id: string; weight: number }
-interface SceneRef {
-  index: number
-  anchor: HTMLElement
-  stage: HTMLElement
+interface SceneRef extends TransitionSceneRef {
   inner: HTMLElement
   cards: CardRef[]
   trigger?: ScrollTrigger
@@ -25,6 +25,8 @@ function collect(root: HTMLElement): SceneRef[] {
     if (!stage || !inner) throw new Error('Scene stage or inner content missing.')
     return {
       index: Number(anchor.dataset.slideIndex), anchor, stage, inner,
+      visual: stage.querySelector<HTMLElement>('[data-scene-visual]'),
+      surface: stage.querySelector<HTMLElement>('[data-scene-surface]'),
       cards: Array.from(inner.querySelectorAll<HTMLElement>('[data-content-step]')).map((node) => ({
         node, id: node.dataset.stepId ?? '', weight: normalizeWeight(Number(node.dataset.scrollWeight)),
       })),
@@ -36,6 +38,7 @@ function sameStructure(a: SceneRef[], b: SceneRef[]): boolean {
   return a.length === b.length && a.every((scene, i) => {
     const other = b[i]
     return scene.anchor === other.anchor && scene.stage === other.stage && scene.inner === other.inner &&
+      scene.visual === other.visual && scene.surface === other.surface &&
       scene.cards.length === other.cards.length && scene.cards.every((card, j) => {
         const next = other.cards[j]
         return card.node === next.node && card.id === next.id && card.weight === next.weight
@@ -104,8 +107,10 @@ function createTimeline(scene: SceneRef): void {
 }
 
 function fits(scenes: SceneRef[]): boolean {
-  return scenes.every(({ stage, inner }) => {
-    const style = getComputedStyle(stage)
+  return scenes.every(({ stage, surface, inner }) => {
+    // A missing optional compositor marker must not disable valid content pins.
+    const padded = surface ?? stage.querySelector<HTMLElement>('.scene-surface') ?? stage
+    const style = getComputedStyle(padded)
     const available = window.innerHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
     return inner.offsetHeight <= available - 24 && inner.scrollWidth <= inner.clientWidth + 1
   })
@@ -166,7 +171,9 @@ export function mountScrollEngine(root: HTMLElement, registry: SceneRegistry, no
   let deferredError: unknown = null
   const media = window.matchMedia(MOTION_QUERY)
   const viewportKey = () => `${window.innerWidth}:${window.innerHeight}:${media.matches}`
+  const transitions = createTransitionEngine()
   const lease = registry.connect(notify, () => fallback(new Error('Geometry readiness timed out.')))
+  registry.setTransitionBridge(lease, transitions)
   const alive = () => !disposed && registry.isCurrent(lease)
 
   function begin() {
@@ -174,6 +181,7 @@ export function mountScrollEngine(root: HTMLElement, registry: SceneRegistry, no
     registry.begin(lease)
   }
   function teardown() {
+    transitions.reset()
     const owned = context
     context = null
     try { owned?.revert() }
@@ -184,7 +192,9 @@ export function mountScrollEngine(root: HTMLElement, registry: SceneRegistry, no
   }
   function publish() {
     if (!alive()) return
+    transitions.reset()
     const snapshot = measure(scenes, mode)
+    transitions.prepare(scenes, snapshot)
     lastSizes = sizeSignature(scenes)
     lastViewport = viewportKey()
     root.dataset.geometryReady = 'true'
@@ -306,7 +316,12 @@ export function mountScrollEngine(root: HTMLElement, registry: SceneRegistry, no
   }
   const onViewport = () => { if (viewportKey() !== lastViewport) queue() }
   const onAsset = () => { if (alive()) queue() }
-  const onVisibility = () => { if (!document.hidden) onViewport() }
+  const onVisibility = () => {
+    if (document.hidden || !alive()) return
+    onViewport()
+    // Resample current scroll with the existing navigation frame on resume.
+    notify()
+  }
   const mutationObserver = new MutationObserver(() => {
     if (!alive() || rebuilding) return
     try {
@@ -331,7 +346,7 @@ export function mountScrollEngine(root: HTMLElement, registry: SceneRegistry, no
     if (typeof image.decode === 'function') void image.decode().then(onAsset, onAsset)
   })
   rebuild()
-  mutationObserver.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-step-id', 'data-scroll-weight'] })
+  mutationObserver.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-step-id', 'data-scroll-weight', 'data-scene-visual', 'data-scene-surface'] })
 
   return () => {
     disposed = true

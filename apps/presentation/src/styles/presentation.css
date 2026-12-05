@@ -1,10 +1,25 @@
+/* file-path: apps/presentation/src/styles/presentation.css */
 /* Default is readable normal flow. Motion layout is opt-in after fit validation. */
 .presentation-shell { overflow-anchor: none; }
 .scene-stage {
   position: relative;
   isolation: isolate;
   display: grid;
+  min-width: 0;
+  min-height: var(--scene-viewport, 100vh);
+}
+.scene-visual {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: var(--scene-viewport, 100vh);
+}
+.scene-surface {
+  position: relative;
+  isolation: isolate;
+  display: grid;
   align-items: center;
+  min-width: 0;
   min-height: var(--scene-viewport, 100vh);
   padding: clamp(20px, 4vh, 44px) clamp(16px, 5vw, 88px) 104px;
   color: var(--color-foreground);
@@ -62,6 +77,12 @@
   height: var(--scene-viewport); min-height: var(--scene-viewport);
   grid-template-rows: minmax(0, 1fr); overflow: clip;
 }
+.presentation-shell[data-scroll-mode="motion"] .scene-visual,
+.presentation-shell[data-scroll-mode="motion"] .scene-surface {
+  height: var(--scene-viewport); min-height: var(--scene-viewport);
+  grid-template-rows: minmax(0, 1fr);
+}
+.presentation-shell[data-scroll-mode="motion"] .scene-surface { overflow: clip; }
 .presentation-shell[data-scroll-mode="motion"] .slide-content { gap: 0; }
 .presentation-shell[data-scroll-mode="motion"] .content-step { grid-area: 1 / 1; align-self: center; }
 @media (max-width: 899px) {

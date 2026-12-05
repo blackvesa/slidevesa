@@ -1,0 +1,32 @@
+/* file-path: apps/presentation/src/styles/transitions.css */
+/* These styles own only the live visual wrappers and temporary anchor order.
+   No transform is applied to a GSAP pin, its spacer, or the scene anchor. */
+@media (prefers-reduced-motion: no-preference) {
+  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role="incoming"] {
+    z-index: 1;
+  }
+  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role="outgoing"] {
+    z-index: 2;
+  }
+  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role] .scene-stage {
+    /* GSAP may have copied the original clip value into its pin styles. */
+    overflow: visible !important;
+  }
+  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role] .scene-visual {
+    transform: translateY(var(--transition-y, 0px));
+  }
+  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role="outgoing"] .scene-surface {
+    transform-origin: left center;
+    transform: perspective(var(--transition-perspective, 1500px)) rotateY(var(--transition-angle, 0deg));
+    backface-visibility: hidden;
+  }
+  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role="outgoing"] .scene-surface::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    background: linear-gradient(90deg, #000 0%, #0000 36%, #000 100%);
+    opacity: var(--transition-shade, 0);
+  }
+}

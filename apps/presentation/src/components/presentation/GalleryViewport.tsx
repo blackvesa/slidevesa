@@ -19,7 +19,6 @@ export default function GalleryViewport() {
               <div className="gallery-exhibit__frame">
                 <div className="gallery-exhibit__proxy" data-gallery-proxy={slot === 0 ? 'from' : 'to'} />
               </div>
-              <div className="gallery-exhibit__label" data-gallery-label={slot === 0 ? 'from' : 'to'} />
               <div className="gallery-exhibit__lights"><i /><i /><i /></div>
               <div className="gallery-exhibit__wash" />
             </div>

@@ -322,8 +322,12 @@ export function mountScrollEngine(root: HTMLElement, registry: SceneRegistry, no
     // Resample current scroll with the existing navigation frame on resume.
     notify()
   }
-  const mutationObserver = new MutationObserver(() => {
+  const galleryView = root.querySelector<HTMLElement>(':scope > [data-gallery-view]')
+  const mutationObserver = new MutationObserver((records) => {
     if (!alive() || rebuilding) return
+    // Decorative snapshots cannot change live scene geometry. Mixed batches
+    // still take the original structure and natural-size validation path.
+    if (galleryView && records.every(record => galleryView.contains(record.target))) return
     try {
       const current = collect(root)
       if (!sameStructure(scenes, current)) queue(true)

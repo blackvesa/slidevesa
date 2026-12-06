@@ -11,6 +11,7 @@ interface PreparedPair {
   readonly outgoing: TransitionSceneRef
   readonly incoming: TransitionSceneRef
   readonly view: HTMLElement | null
+  readonly world: HTMLElement | null
   readonly start: number
   readonly end: number
   readonly width: number
@@ -41,18 +42,18 @@ export function createTransitionEngine(): TransitionBridge & {
     console.warn(`SlideVesa: gallery transition ${message}`)
   }
 
-  function clearView(view: HTMLElement | null) {
+  function clearView(view: HTMLElement | null, world: HTMLElement | null) {
     if (!view) return
     delete view.dataset.galleryActive
     delete view.dataset.galleryPair
     view.querySelectorAll<HTMLElement>('[data-gallery-proxy]').forEach(host => host.replaceChildren())
-    view.querySelectorAll<HTMLElement>('[data-gallery-label]').forEach(label => { label.textContent = '' })
-    for (const name of ['--gallery-width', '--gallery-height', '--gallery-perspective', '--gallery-spacing', '--gallery-camera-x', '--gallery-camera-z']) view.style.removeProperty(name)
+    world?.style.removeProperty('transform')
+    for (const name of ['--gallery-width', '--gallery-height', '--gallery-perspective', '--gallery-spacing']) view.style.removeProperty(name)
   }
 
   function reset() {
     if (active) {
-      clearView(active.view)
+      clearView(active.view, active.world)
       delete active.outgoing.anchor.dataset.transitionRole
       delete active.incoming.anchor.dataset.transitionRole
       active = null
@@ -80,40 +81,36 @@ export function createTransitionEngine(): TransitionBridge & {
       const gallery = outgoing.anchor.nextElementSibling
       const root = outgoing.anchor.parentElement
       const view = root?.querySelector<HTMLElement>(':scope > [data-gallery-view]') ?? null
+      const world = view?.querySelector<HTMLElement>('.gallery-world') ?? null
       const expectedHeight = geometry.viewport * config.preset.distanceVh / 100
       const expectedGap = geometry.viewport + expectedHeight
       const width = outgoing.surface?.offsetWidth ?? 0
       const height = geometry.viewport
       const tolerance = config.preset.tolerancePx
-      const valid = supported && !!view && gallery instanceof HTMLElement &&
+      const valid = supported && !!view && !!world && gallery instanceof HTMLElement &&
         gallery.dataset.galleryFrom === String(config.from) && gallery.dataset.galleryTo === String(config.to) &&
         Math.abs(gallery.offsetHeight - expectedHeight) <= tolerance && Math.abs(to.start - from.pinEnd - expectedGap) <= tolerance &&
         width > 0 && height > 0 && Math.abs((outgoing.surface?.offsetHeight ?? 0) - height) <= tolerance &&
         Math.abs((incoming.surface?.offsetWidth ?? 0) - width) <= tolerance && Math.abs((incoming.surface?.offsetHeight ?? 0) - height) <= tolerance &&
         Math.abs(view.offsetWidth - width) <= tolerance && Math.abs(view.offsetHeight - height) <= tolerance
       if (!valid) warnOnce(`layout:${config.from}`, `${config.from}→${config.to} compositor unavailable; native travel retained.`)
-      pairs.push({ config, outgoing, incoming, view: valid ? view : null, start: from.pinEnd, end: to.start, width, height })
+      pairs.push({ config, outgoing, incoming, view: valid ? view : null, world: valid ? world : null, start: from.pinEnd, end: to.start, width, height })
     }
     preparedGeometry = geometry.scenes
   }
 
   function mount(pair: PreparedPair): boolean {
-    const { view, outgoing, incoming, config, width, height } = pair
-    if (!view) return false
+    const { view, world, outgoing, incoming, config, width, height } = pair
+    if (!view || !world) return false
     const fromHost = view.querySelector<HTMLElement>('[data-gallery-proxy="from"]')
     const toHost = view.querySelector<HTMLElement>('[data-gallery-proxy="to"]')
-    const fromLabel = view.querySelector<HTMLElement>('[data-gallery-label="from"]')
-    const toLabel = view.querySelector<HTMLElement>('[data-gallery-label="to"]')
-    if (!fromHost || !toHost || !fromLabel || !toLabel) return false
+    if (!fromHost || !toHost) return false
     try {
       // Both captures complete before exposing the compositor. No partial handoff.
       const fromProxy = createGallerySnapshot(outgoing, 'last')
       const toProxy = createGallerySnapshot(incoming, 'first')
       fromHost.replaceChildren(fromProxy)
       toHost.replaceChildren(toProxy)
-      const label = (scene: TransitionSceneRef) => `${String(scene.index).padStart(2, '0')}  —  ${scene.stage.querySelector('h1')?.textContent ?? ''}`
-      fromLabel.textContent = label(outgoing)
-      toLabel.textContent = label(incoming)
       view.style.setProperty('--gallery-width', `${width}px`)
       view.style.setProperty('--gallery-height', `${height}px`)
       view.style.setProperty('--gallery-perspective', `${height * config.preset.perspectiveRatio}px`)
@@ -121,7 +118,7 @@ export function createTransitionEngine(): TransitionBridge & {
       view.dataset.galleryPair = String(config.from)
       return true
     } catch (error) {
-      clearView(view)
+      clearView(view, world)
       warnOnce(`capture:${config.from}`, `${config.from}→${config.to} snapshot unavailable; native travel retained. ${String(error)}`)
       return false
     }
@@ -140,13 +137,13 @@ export function createTransitionEngine(): TransitionBridge & {
       pair.incoming.anchor.dataset.transitionRole = 'incoming'
       rendered = mount(pair)
     }
-    if (!rendered || !pair.view) return
+    if (!rendered || !pair.view || !pair.world) return
     const x = `${(-frame.cameraX).toFixed(4)}px`
     const z = `${frame.cameraZ.toFixed(4)}px`
     const key = `${x}:${z}`
     if (key !== lastFrame) {
-      pair.view.style.setProperty('--gallery-camera-x', x)
-      pair.view.style.setProperty('--gallery-camera-z', z)
+      // Only the non-inherited transform on the cached world changes per frame.
+      pair.world.style.transform = `translate3d(${x}, 0, ${z})`
       lastFrame = key
     }
     if (pair.view.dataset.galleryActive !== 'true') pair.view.dataset.galleryActive = 'true'

@@ -1,1 +1,10 @@
+/* file-path: apps/presentation/src/pages/slides/slide1/slide1.css */
 .slide1 { --scene-color: #30343c; }
+.slide1 .scene-overlay {
+  background: linear-gradient(135deg, #10192380, #18212b38 56%, #10192326);
+}
+/* Preserve the entire composition in narrow normal-flow layouts without contributing height. */
+.presentation-shell[data-scroll-mode="flow"] .slide1 .old-factory {
+  height: min(56.25vw, 100svh);
+  mask-image: linear-gradient(#000 0 92%, transparent 100%);
+}

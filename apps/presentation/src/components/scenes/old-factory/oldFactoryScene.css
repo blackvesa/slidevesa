@@ -1,0 +1,45 @@
+/* file-path: apps/presentation/src/components/scenes/old-factory/oldFactoryScene.css */
+.old-factory .old-factory__clouds { --sv-cloud-duration: 32s; }
+.old-factory .old-factory__smoke-left { --sv-smoke-duration: 8s; }
+.old-factory .old-factory__smoke-right { --sv-smoke-duration: 10s; }
+.old-factory .old-factory__smoke-right .sv-smoke { animation-delay: -4s; }
+
+/* Longhands deliberately preserve the shared .sv-motion play-state gate. */
+.old-factory .old-factory__beam {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: sv-old-factory-beam;
+  animation-duration: 7s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.old-factory .old-factory__rod {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation-name: sv-old-factory-rod;
+  animation-duration: 7s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.old-factory .old-factory__pacing {
+  animation-name: sv-old-factory-pacing;
+  animation-duration: 14s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes sv-old-factory-beam {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(11deg); }
+  75% { transform: rotate(-11deg); }
+}
+@keyframes sv-old-factory-rod {
+  0%, 100% { transform: scaleY(1); }
+  25% { transform: scaleY(.78); }
+  75% { transform: scaleY(1.22); }
+}
+@keyframes sv-old-factory-pacing {
+  0%, 12%, 100% { transform: translate(0, 0); }
+  43%, 58% { transform: translate(30px, 17.32px); }
+  84% { transform: translate(0, 0); }
+}

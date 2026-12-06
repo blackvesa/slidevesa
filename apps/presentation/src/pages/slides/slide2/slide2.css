@@ -1,1 +1,16 @@
+/* file-path: apps/presentation/src/pages/slides/slide2/slide2.css */
 .slide2 { --scene-color: #205047; }
+
+/* Preserve heading contrast without burying the sunny foreground in shadow. */
+.slide2 .scene-overlay {
+  background: linear-gradient(180deg, #10283fa6 0%, #10283f80 36%, #10283f38 62%, #10283f20 100%);
+}
+.slide2 .scene-inner h1 {
+  text-shadow: 0 2px 8px #10283fa6;
+}
+
+/* Same narrow normal-flow artwork strategy as the accepted Old Factory. */
+.presentation-shell[data-scroll-mode="flow"] .slide2 .modern-factory {
+  height: min(56.25vw, 100svh);
+  mask-image: linear-gradient(#000 0 92%, transparent 100%);
+}

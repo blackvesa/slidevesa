@@ -1,0 +1,29 @@
+/* file-path: apps/presentation/src/components/scenes/modern-factory/modernFactoryScene.css */
+.modern-factory {
+  --sv-rotor-duration: 12s;
+  --sv-sway-duration: 6s;
+}
+
+/* Longhands preserve shared play-state and static/reduced-motion gates.
+   Only inner SVG groups animate; placement transforms remain untouched. */
+.modern-factory .modern-factory__worker {
+  animation-name: sv-modern-factory-worker;
+  animation-duration: 6s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.modern-factory .modern-factory__birds {
+  animation-name: sv-modern-factory-birds;
+  animation-duration: 24s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes sv-modern-factory-worker {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(12px, 6.93px); }
+}
+@keyframes sv-modern-factory-birds {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(108px, -15px); }
+}

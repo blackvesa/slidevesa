@@ -6,9 +6,9 @@ An interactive web presentation experience for the PermittaPortal leave manageme
 
 ## Project status
 
-Sprint 3.5 — 3D Scene Transition Engine accepted.
+Sprint 4 — Layered 2.5D Scene Production accepted by the Product Owner; production release reported successful.
 
-Sprint 4 — Layered 2.5D Scene Production is next.
+Sprint 5 is next, following verification of the Sprint 4 documentation checkpoint.
 
 | Sprint / Gate | Status |
 |---|---|
@@ -19,7 +19,10 @@ Sprint 4 — Layered 2.5D Scene Production is next.
 | Sprint 3.5 — 3D Scene Transition Engine | PASSED |
 | Gate A — Foundation | PASSED |
 | Gate B — Presentation Engine | PASSED |
-| Sprint 4 — Layered 2.5D Scene Production | NEXT |
+| Sprint 4 — Layered 2.5D Scene Production | PASSED |
+| Sprint 5 | NEXT |
+
+Accepted Sprint 4 runtime: [`a3325c52c17503566ac4a40ddd3311784edc37b6`](https://github.com/blackvesa/slidevesa/commit/a3325c52c17503566ac4a40ddd3311784edc37b6). See the [completion report](docs/Sprint4.md) for verification boundaries and outstanding evidence records.
 
 ## Technology stack
 
@@ -43,7 +46,10 @@ A monorepo-ready modular frontend monolith in `apps/presentation`.
 - Transition rendering integrates with the existing navigation frame and registry lifecycle.
 - Reduced-motion and insufficient-space conditions use a readable normal-flow fallback.
 - Transition-specific failures retain native scene travel without unnecessarily disabling valid content pins.
-- Production 2.5D scenes are reserved for Sprint 4.
+- Seven production visual scenes: cinematic homepage, old factory, modern factory, software laboratory, office team, unexpected office and celebration.
+- Shared 1600×900 isometric SVG artwork and local CSS/GSAP motion are coordinated by the accepted scene activity contract.
+- LaboratoryWorld is shared by Slides 3 and 5; ModernFactoryWorld is shared by Slides 2 and 6. Decorative animations do not own scroll geometry or routing.
+- Nineteen placeholder content steps and five content pins are retained; the closing slide has no pin.
 
 ## Local development
 
@@ -73,6 +79,7 @@ Firebase Hosting target: `presentation`. Live URL: https://sunumvesacons.web.app
 - [Sprint 2 — Presentation Shell & Navigation](docs/Sprint2.md)
 - [Sprint 3 — Scroll & Content Animation Engine](docs/Sprint3.md)
 - [Sprint 3.5 — 3D Scene Transition Engine](docs/Sprint3.5.md)
+- [Sprint 4 — Layered 2.5D Scene Production](docs/Sprint4.md)
 
 ## Project scope
 

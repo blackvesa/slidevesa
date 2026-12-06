@@ -6,9 +6,9 @@ An interactive web presentation experience for the PermittaPortal leave manageme
 
 ## Project status
 
-Sprint 4 — Layered 2.5D Scene Production accepted by the Product Owner; production release reported successful.
+Sprint 5 — Placeholder Integration & Foundation QA: runtime accepted by the Product Owner. This documentation checkpoint is authorized only after owner confirmation of foundation preview, production release, live acceptance and the recorded evidence limitations.
 
-Sprint 5 is next, following verification of the Sprint 4 documentation checkpoint.
+Sprint 6 — Real Presentation Content Integration is next, after remote verification of the documentation checkpoint and the annotated `v0.1.0-foundation` tag (Gate C).
 
 | Sprint / Gate | Status |
 |---|---|
@@ -20,9 +20,11 @@ Sprint 5 is next, following verification of the Sprint 4 documentation checkpoin
 | Gate A — Foundation | PASSED |
 | Gate B — Presentation Engine | PASSED |
 | Sprint 4 — Layered 2.5D Scene Production | PASSED |
-| Sprint 5 | NEXT |
+| Sprint 5 — Placeholder Integration & Foundation QA | PASSED — owner acceptance; closure verification required |
+| Gate C — Foundation Acceptance | Owner accepted; final remote closure/tag verification required |
+| Sprint 6 — Real Presentation Content Integration | NEXT — after Gate C |
 
-Accepted Sprint 4 runtime: [`a3325c52c17503566ac4a40ddd3311784edc37b6`](https://github.com/blackvesa/slidevesa/commit/a3325c52c17503566ac4a40ddd3311784edc37b6). See the [completion report](docs/Sprint4.md) for verification boundaries and outstanding evidence records.
+Accepted Sprint 5 runtime: [`cf5330d8e6d281913ef2eedbed5bb7edf0f41d39`](https://github.com/blackvesa/slidevesa/commit/cf5330d8e6d281913ef2eedbed5bb7edf0f41d39). See [Sprint 5 completion report](docs/Sprint5.md) for acceptance, evidence boundaries and the foundation tag procedure. The annotated tag is intended to point to the documentation closure commit, not the runtime parent.
 
 ## Technology stack
 
@@ -32,7 +34,7 @@ React · TypeScript · Vite · Tailwind CSS · GSAP · Lucide React · npm Works
 
 A monorepo-ready modular frontend monolith in `apps/presentation`.
 
-- `/` — standalone start page.
+- `/` — standalone start page, with a finite START-only wave handoff and extracted homepage copy.
 - `/slide1` through `/slide6` — one persistent presentation shell with native document scrolling, a central registry and shared navigation.
 - Unmatched paths — independent application-level 404 view; Firebase SPA fallback normally returns HTTP 200.
 - Explicit navigation creates history entries; passive scrolling replaces the current entry. Back/Forward and refresh restore scene starts.
@@ -47,9 +49,10 @@ A monorepo-ready modular frontend monolith in `apps/presentation`.
 - Reduced-motion and insufficient-space conditions use a readable normal-flow fallback.
 - Transition-specific failures retain native scene travel without unnecessarily disabling valid content pins.
 - Seven production visual scenes: cinematic homepage, old factory, modern factory, software laboratory, office team, unexpected office and celebration.
-- Shared 1600×900 isometric SVG artwork and local CSS/GSAP motion are coordinated by the accepted scene activity contract.
+- Shared 1600×900 isometric SVG artwork and local CSS/GSAP motion are coordinated by the accepted scene activity contract. Slides 3–5 use a common finite camera entry and coordinated local loops.
 - LaboratoryWorld is shared by Slides 3 and 5; ModernFactoryWorld is shared by Slides 2 and 6. Decorative animations do not own scroll geometry or routing.
-- Nineteen placeholder content steps and five content pins are retained; the closing slide has no pin.
+- Ten placeholder content steps, forty bullets and ten square image slots across Slides 1–5; two equally weighted steps per slide, alternating image/text placement. Five content pins retain a 170vh target each; the closing slide has no pin. The engine remains data-driven.
+- Visible headings and paragraphs are omitted from the standard placeholder cards; semantic slide headings and optional content fields remain available.
 
 ## Local development
 
@@ -80,7 +83,8 @@ Firebase Hosting target: `presentation`. Live URL: https://sunumvesacons.web.app
 - [Sprint 3 — Scroll & Content Animation Engine](docs/Sprint3.md)
 - [Sprint 3.5 — 3D Scene Transition Engine](docs/Sprint3.5.md)
 - [Sprint 4 — Layered 2.5D Scene Production](docs/Sprint4.md)
+- [Sprint 5 — Placeholder Integration & Foundation QA](docs/Sprint5.md)
 
 ## Project scope
 
-SlideVesa is a standalone presentation application. The actual PermittaPortal backend, database, authentication and business logic are not included in this repository.
+SlideVesa is a standalone presentation application. The actual PermittaPortal backend, database, authentication and business logic are not included in this repository. Real presentation copy and images belong to Sprint 6, after foundation acceptance.

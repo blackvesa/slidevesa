@@ -1,0 +1,16 @@
+/* file-path: apps/presentation/src/components/presentation/HomeStartTransition.css */
+.home-start-transition {
+  position: fixed; inset: 0; z-index: 190; overflow: clip;
+  pointer-events: auto; isolation: isolate;
+  --wipe-edge: clamp(72px, 18vh, 210px);
+}
+.home-start-transition[hidden] { display: none; }
+.home-start-transition__panel {
+  position: absolute; left: 0; right: 0; top: calc(-1 * var(--wipe-edge));
+  height: calc(100% + 2 * var(--wipe-edge));
+  display: grid; grid-template-rows: var(--wipe-edge) minmax(0, 1fr) var(--wipe-edge);
+  transform: translateY(100%);
+}
+.home-start-transition__edge { display: block; width: 100%; height: calc(100% + 1px); max-width: none; }
+.home-start-transition__fill { background: #eaf1f7; }
+.home-start-transition__edge--trailing { transform: scaleY(-1); margin-top: -1px; }

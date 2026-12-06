@@ -3,7 +3,7 @@ import type { ArtworkPlacement } from '../../../types/sceneVisual.types'
 import { placement } from './sceneGeometry'
 
 type Props = ArtworkPlacement & {
-  kind?: 'dots' | 'code' | 'question' | 'idea' | 'status'
+  kind?: 'dots' | 'code' | 'question' | 'idea' | 'status' | 'warning' | 'error'
 }
 
 /** Decorative symbols only; visibility and animation belong to the caller. */
@@ -18,6 +18,8 @@ export default function SpeechBubble({ kind = 'dots', ...position }: Props) {
         {kind === 'question' && <><path d="M-4 -20Q-4 -24 1 -24Q7 -24 6 -19Q5 -17 1 -15V-13" /><circle cy="-9" r="1" fill="#274566" stroke="none" /></>}
         {kind === 'idea' && <><path d="M-4 -14Q-9 -19 -4 -23Q0 -26 4 -23Q9 -19 4 -14L3 -12H-3Z" fill="#f1c66b" /><path d="M-2 -9H2" /></>}
         {kind === 'status' && <path d="M-9 -16L-3 -10L10 -23" stroke="#176b75" strokeWidth="2.8" />}
+        {kind === 'warning' && <><path d="M0 -25L12 -8H-12Z" fill="#f1c66b" stroke="#875024" /><path d="M0 -20V-15" stroke="#875024" /><circle cy="-11.5" r="1.2" fill="#875024" stroke="none" /></>}
+        {kind === 'error' && <path d="M-7 -23L7 -9M7 -23L-7 -9" stroke="#b7474b" strokeWidth="3" />}
       </g>
     </g>
   )

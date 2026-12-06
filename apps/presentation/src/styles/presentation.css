@@ -1,5 +1,8 @@
 /* file-path: apps/presentation/src/styles/presentation.css */
 /* Default is readable normal flow. Motion layout is opt-in after fit validation. */
+/* D01 candidate: suppress root boundary elasticity only while the presentation exists.
+   This does not intercept wheel/touch or alter interior native scroll. */
+html:has(.presentation-shell) { overscroll-behavior: none; }
 .presentation-shell { overflow-anchor: none; }
 .scene-stage {
   position: relative;
@@ -53,24 +56,33 @@
 }
 .scene-inner h1 { margin: 0; }
 .scene-stage[data-has-content="false"] .scene-inner { text-align: center; }
+/* Semantic headings remain focusable and named, but occupy no grid track. */
+.scene-inner .scene-title--semantic {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.scene-inner:has(> .scene-title--semantic:focus-visible) .slide-content {
+  outline: 2px solid var(--color-accent); outline-offset: 4px; border-radius: 20px;
+}
 .slide-content { display: grid; gap: 24px; min-width: 0; }
 .content-step {
+  --card-pad: clamp(16px, 2vw, 30px);
   min-width: 0;
-  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center; gap: clamp(16px, 3vw, 42px);
-  padding: clamp(16px, 2.5vw, 34px);
-  background: #0b1424bd; border: 1px solid #ffffff29; border-radius: 20px;
+  padding: var(--card-pad);
+  background: #0b1424e0; border: 1px solid #ffffff40; border-radius: 20px;
 }
 .content-step--image-text .content-step__media { grid-column: 1; grid-row: 1; }
 .content-step--image-text .content-step__text { grid-column: 2; grid-row: 1; }
 .content-step--text-only { grid-template-columns: minmax(0, 1fr); }
 .content-step__text { display: grid; gap: 12px; min-width: 0; }
 .content-step h2 { font-size: clamp(1.3rem, 2.5vw, 2.3rem); line-height: 1.18; font-weight: 650; }
-.content-step p, .content-step li { font-size: clamp(1rem, 1.3vw, 1.25rem); line-height: 1.55; }
+.content-step p, .content-step li { font-size: clamp(1rem, 1.4vw, 1.35rem); line-height: 1.5; }
 .content-step ul { list-style: disc; padding-inline-start: 1.35em; }
-.content-step li + li { margin-top: 5px; }
-.content-step__media { min-width: 0; aspect-ratio: 16 / 9; background: #122035; border-radius: 12px; overflow: clip; }
-.content-step__media img { width: 100%; height: 100%; object-fit: contain; }
+.content-step li + li { margin-top: clamp(8px, 1.6vh, 18px); }
+.content-step__media { width: 100%; min-width: 0; aspect-ratio: 1; background: #122035; border-radius: 12px; overflow: clip; justify-self: center; }
+.content-step__media img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .content-step__image-fallback { display: grid; height: 100%; place-items: center; padding: 12px; color: var(--color-muted); }
 /* All overlapped cards contribute their natural height to the grid fit check. */
 .presentation-shell[data-scroll-mode="motion"] .scene-stage {
@@ -85,11 +97,16 @@
 .presentation-shell[data-scroll-mode="motion"] .scene-surface { overflow: clip; }
 .presentation-shell[data-scroll-mode="motion"] .slide-content { gap: 0; }
 .presentation-shell[data-scroll-mode="motion"] .content-step { grid-area: 1 / 1; align-self: center; }
+/* Reserve surface padding, toolbar and fit()'s 24px margin; let long text trigger flow. */
+.presentation-shell[data-scroll-mode="motion"] .content-step__media {
+  max-width: max(1px, calc(var(--scene-viewport) - clamp(20px, 4vh, 44px) - 104px - 32px - 2 * var(--card-pad)));
+}
 @media (max-width: 899px) {
   .content-step { grid-template-columns: minmax(0, 1fr); }
   .content-step--image-text .content-step__text, .content-step--image-text .content-step__media { grid-column: auto; grid-row: auto; }
-  .content-step--image-text .content-step__media { order: -1; }
+  .content-step__media { order: -1; max-width: 540px; }
 }
+.presentation-shell[data-scroll-mode="flow"] .content-step__media { max-width: 540px; }
 @media (prefers-reduced-motion: reduce) {
   .scene-orbit { animation: none !important; }
 }

@@ -1,3 +1,4 @@
+// file-path: apps/presentation/src/components/content/ContentStep.tsx
 import { useState } from 'react'
 import { normalizeWeight } from '../../types/content.types'
 import type { ContentStepData } from '../../types/content.types'
@@ -10,7 +11,7 @@ function SampleImage({ src, alt }: { src: string; alt: string }) {
     <div className="content-step__media">
       {failed ? <div className="content-step__image-fallback" role={alt ? 'img' : undefined} aria-label={alt || undefined}>
         Image unavailable
-      </div> : <img src={src} alt={alt} width={960} height={540} decoding="async" onError={() => setFailed(true)} />}
+      </div> : <img src={src} alt={alt} decoding="async" onError={() => setFailed(true)} />}
     </div>
   )
 }
@@ -20,7 +21,7 @@ export default function ContentStep({ step }: Props) {
   return (
     <article className={`content-step content-step--${layout}`} data-content-step data-step-id={step.id} data-scroll-weight={normalizeWeight(step.scrollWeight)}>
       <div className="content-step__text">
-        <h2>{step.title}</h2>
+        {step.title && <h2>{step.title}</h2>}
         {step.description && <p>{step.description}</p>}
         {step.bullets?.length ? <ul>{step.bullets.map((bullet, index) => <li key={`${index}-${bullet}`}>{bullet}</li>)}</ul> : null}
       </div>

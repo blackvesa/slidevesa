@@ -1,8 +1,9 @@
+// file-path: apps/presentation/src/types/content.types.ts
 export type ContentLayout = 'text-image' | 'image-text' | 'text-only'
 
 export interface ContentStepData {
   readonly id: string
-  readonly title: string
+  readonly title?: string
   readonly description?: string
   readonly bullets?: readonly string[]
   readonly image?: string

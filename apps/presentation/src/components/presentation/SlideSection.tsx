@@ -14,6 +14,7 @@ interface Props {
 }
 
 export default function SlideSection({ id, title, steps, background, effects }: Props) {
+  const contentSlide = id !== 'slide6'
   return (
     <section className={`scene-stage ${id}`} data-scene-stage data-has-content={steps.length > 0 ? 'true' : 'false'} aria-labelledby={`${id}-title`}>
       <div className="scene-visual" data-scene-visual>
@@ -22,7 +23,7 @@ export default function SlideSection({ id, title, steps, background, effects }: 
           <div className="scene-effects" aria-hidden="true">{effects ?? <span className="scene-orbit" data-decorative-motion />}</div>
           <SceneOverlay />
           <div className="scene-inner" data-scene-inner>
-            <h1 id={`${id}-title`} tabIndex={-1}>{title}</h1>
+            <h1 id={`${id}-title`} tabIndex={-1} className={contentSlide ? 'scene-title--semantic' : undefined}>{title}</h1>
             {steps.length > 0 && <SlideContent steps={steps} />}
           </div>
         </div>

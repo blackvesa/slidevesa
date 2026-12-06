@@ -12,10 +12,10 @@ type Props = {
   occupants: readonly [ReactNode, ReactNode, ReactNode]
   robotPose: 'assist' | 'panic'
   screenPulseStation?: number
+  screenModes?: readonly ['default' | 'code' | 'error', 'default' | 'code' | 'error', 'default' | 'code' | 'error']
   children?: ReactNode
 }
 const p = SCENE_PALETTES.lab
-// High laboratory stool matches the shared Computer's 45-unit desktop.
 const seat = boxFaces(-12, -10, 37, 24, 20, 4)
 const back = boxFaces(-12, 6, 41, 24, 4, 17)
 const legs = [[-9, -7], [6, -7], [-9, 5], [6, 5]].map(([x, y]) => boxFaces(x, y, 0, 3, 3, 37))
@@ -31,9 +31,9 @@ function LabChair() {
   </g>
 }
 
-function DamagedScreen() {
+function DamagedScreen({ showRows }: { showRows: boolean }) {
   return <g data-sv-asset="screen-damage">
-    <polygon points={screen} fill="#202d41" />
+    <polygon points={screen} fill="#202d41" opacity={showRows ? .2 : 1} />
     <g stroke="#e3a65e" fill="none" strokeWidth="1.1" strokeLinejoin="round">
       <polyline points={points([[-13, -1.8, 76], [-2, -1.8, 69], [-5, -1.8, 65], [10, -1.8, 58]])} />
       <polyline points={points([[-2, -1.8, 69], [12, -1.8, 74]])} />
@@ -43,7 +43,7 @@ function DamagedScreen() {
 }
 
 /** No independent SceneCanvas, provider or timeline. The caller owns all motion. */
-export default function LaboratoryWorld({ variant, occupants, robotPose, screenPulseStation, children }: Props) {
+export default function LaboratoryWorld({ variant, occupants, robotPose, screenPulseStation, screenModes, children }: Props) {
   const damaged = variant === 'damaged'
   return (
     <>
@@ -58,8 +58,8 @@ export default function LaboratoryWorld({ variant, occupants, robotPose, screenP
         {LAB_STATIONS.map((station, index) => (
           <g key={station.id} data-lab-station={station.id}>
             <g transform={placement(station.desk)}>
-              <Computer variant="lab" animated={!damaged && screenPulseStation === station.id} />
-              {damaged && index !== 1 && <DamagedScreen />}
+              <Computer variant="lab" animated={!damaged && screenPulseStation === station.id} screenMode={screenModes?.[index]} />
+              {damaged && index !== 1 && <DamagedScreen showRows={screenModes?.[index] === 'error'} />}
             </g>
             <g transform={placement(station.seat)}>
               <LabChair />

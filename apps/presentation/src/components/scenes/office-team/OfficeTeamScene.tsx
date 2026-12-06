@@ -7,6 +7,7 @@ import SpeechBubble from '../shared/SpeechBubble'
 import { boxFaces, placement, points, project, SCENE_PALETTES } from '../shared/sceneGeometry'
 import { useSceneMotion } from '../../../hooks/useSceneMotion'
 import type { SceneTimelineBuilder } from '../../../hooks/useSceneMotion'
+import { buildSceneCameraEntry } from '../shared/sceneCamera'
 import './officeTeamScene.css'
 
 const p = SCENE_PALETTES.office
@@ -106,27 +107,29 @@ const buildOfficeLoop: SceneTimelineBuilder = (timeline, root) => {
 
 export default function OfficeTeamScene() {
   const root = useRef<SVGGElement>(null)
-  useSceneMotion(root, buildOfficeLoop, 'loop')
+  useSceneMotion(root, buildOfficeLoop, 'loop', buildSceneCameraEntry)
   return (
     <SceneCanvas className="office-team-scene">
       <g ref={root}>
         <rect width="1600" height="900" fill="#36455e" />
-        <path d="M0 0H1600V240L800 340L0 240Z" fill="#7895ae" opacity=".22" />
-        <g transform={placement(ROOM)}>
-          <Office variant="office" chairs={false} />
-          <g fill="none" stroke="#36455e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" data-decorative-motion="">
-            {boardStrokes.map((stroke, index) => <polyline key={index} points={stroke} opacity=".85" data-office-board-stroke="" />)}
-          </g>
-          <Worker x={presenterX} y={presenterY} scale={presenter.scale} pose="happy" clothing="#7895ae" animated={false} />
-          <g transform={placement(marker)}><g data-office-marker="" data-decorative-motion=""><path d="M0 0L5 -7" stroke="#172b45" strokeWidth="2.4" strokeLinecap="round" /><path d="M5 -7L6 -8.5" stroke="#e3a65e" strokeWidth="1.1" /></g></g>
-          <Participant index={0} />
-          <ConferenceTable />
-          <Participant index={1} /><Participant index={2} /><Participant index={3} />
-          <g data-office-bubbles="a" data-decorative-motion="" opacity=".85">
-            <ParticipantBubble index={0} kind="dots" /><ParticipantBubble index={2} kind="dots" />
-          </g>
-          <g data-office-bubbles="b" data-decorative-motion="" opacity=".25">
-            <ParticipantBubble index={1} kind="question" /><ParticipantBubble index={3} kind="idea" />
+        <g data-scene-camera="" data-decorative-motion="">
+          <path d="M0 0H1600V240L800 340L0 240Z" fill="#7895ae" opacity=".22" />
+          <g transform={placement(ROOM)}>
+            <Office variant="office" chairs={false} />
+            <g fill="none" stroke="#36455e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" data-decorative-motion="">
+              {boardStrokes.map((stroke, index) => <polyline key={index} points={stroke} opacity=".85" data-office-board-stroke="" />)}
+            </g>
+            <Worker x={presenterX} y={presenterY} scale={presenter.scale} pose="happy" clothing="#7895ae" animated={false} />
+            <g transform={placement(marker)}><g data-office-marker="" data-decorative-motion=""><path d="M0 0L5 -7" stroke="#172b45" strokeWidth="2.4" strokeLinecap="round" /><path d="M5 -7L6 -8.5" stroke="#e3a65e" strokeWidth="1.1" /></g></g>
+            <Participant index={0} />
+            <ConferenceTable />
+            <Participant index={1} /><Participant index={2} /><Participant index={3} />
+            <g data-office-bubbles="a" data-decorative-motion="" opacity=".85">
+              <ParticipantBubble index={0} kind="dots" /><ParticipantBubble index={2} kind="dots" />
+            </g>
+            <g data-office-bubbles="b" data-decorative-motion="" opacity=".25">
+              <ParticipantBubble index={1} kind="question" /><ParticipantBubble index={3} kind="idea" />
+            </g>
           </g>
         </g>
       </g>

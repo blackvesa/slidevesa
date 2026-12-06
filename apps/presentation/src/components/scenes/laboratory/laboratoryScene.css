@@ -1,17 +1,6 @@
 /* file-path: apps/presentation/src/components/scenes/laboratory/laboratoryScene.css */
-/* Shared motion gate owns play-state. Only four CSS groups are enabled. */
-.laboratory-scene .sv-worker-idle { animation-name: none; }
-:where(.laboratory-scene) .laboratory-scene__coder-bubbles,
-:where(.laboratory-scene) .laboratory-scene__robot-bubble {
-  animation-name: sv-lab-bubble;
-  animation-duration: 8s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-:where(.laboratory-scene) .laboratory-scene__robot-bubble { animation-delay: -4s; }
-@keyframes sv-lab-bubble {
-  0%, 100% { opacity: .85; }
-  23% { opacity: .85; }
-  36%, 81% { opacity: 0; }
-  95% { opacity: .85; }
-}
+/* Camera and coordinated success actions are owned by useSceneMotion.
+   The static artwork contains all code rows and bubbles; no parallel CSS pulse. */
+.laboratory-scene .sv-worker-idle,
+.laboratory-scene .sv-worker-gesture,
+.laboratory-scene .sv-screen-pulse { animation-name: none; }

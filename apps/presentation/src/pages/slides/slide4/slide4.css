@@ -1,1 +1,10 @@
-.slide4 { --scene-color: #40365d; }
+/* file-path: apps/presentation/src/pages/slides/slide4/slide4.css */
+.slide4 { --scene-color: #36455e; }
+.slide4 .scene-overlay {
+  background: linear-gradient(180deg, #101a28b3 0%, #101a287a 34%, #101a2838 66%, #101a2820 100%);
+}
+.slide4 .scene-inner h1 { text-shadow: 0 2px 8px #101a28b3; }
+.presentation-shell[data-scroll-mode="flow"] .slide4 .office-team-scene {
+  height: min(56.25vw, 100svh);
+  mask-image: linear-gradient(#000 0 88%, transparent 100%);
+}

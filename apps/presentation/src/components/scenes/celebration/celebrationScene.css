@@ -1,0 +1,3 @@
+/* file-path: apps/presentation/src/components/scenes/celebration/celebrationScene.css */
+/* Factory rotor uses the existing shared gate; balloons/particles use one GSAP loop. */
+.celebration-scene [data-celebration-balloon] { stroke-linejoin: round; }

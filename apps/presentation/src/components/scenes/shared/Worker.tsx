@@ -4,6 +4,7 @@ import { placement } from './sceneGeometry'
 type Props = ArtworkPlacement & {
   pose?: WorkerPose; posture?: WorkerPosture; animated?: boolean
   clothing?: string; skin?: string; hair?: string; grayscale?: boolean
+  headTarget?: boolean
 }
 const armPaths: Record<WorkerPose, readonly [string,string]> = {
   tired: ['M-13 -67L-20 -44L-17 -35','M13 -67L22 -46L22 -37'],
@@ -11,7 +12,7 @@ const armPaths: Record<WorkerPose, readonly [string,string]> = {
   surprised: ['M-13 -67L-26 -83L-24 -95','M13 -67L27 -83L26 -96'],
   happy: ['M-13 -67L-28 -87L-31 -103','M13 -67L28 -87L32 -103'],
 }
-export default function Worker({ pose = 'neutral', posture = 'standing', animated = false, clothing = '#458da3', skin = '#d8b69b', hair = '#36455e', grayscale = false, ...position }: Props) {
+export default function Worker({ pose = 'neutral', posture = 'standing', animated = false, clothing = '#458da3', skin = '#d8b69b', hair = '#36455e', grayscale = false, headTarget = false, ...position }: Props) {
   const shirt = grayscale ? '#858b91' : clothing
   const face = grayscale ? '#b9bec4' : skin
   const dark = grayscale ? '#555555' : hair
@@ -34,7 +35,7 @@ export default function Worker({ pose = 'neutral', posture = 'standing', animate
           <rect x="-23" y="-107" width="72" height="80" fill="transparent" />
           <path d={rightArm} stroke={shirt} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
         </g>
-        <g transform={pose === 'tired' ? 'rotate(10 0 -75)' : undefined}>
+        <g transform={pose === 'tired' ? 'rotate(10 0 -75)' : undefined} data-sv-worker-head={headTarget ? '' : undefined}>
           <rect x="-13" y="-105" width="28" height="30" rx="11" fill={face} />
           <path d="M-13 -90Q-18 -109 1 -108Q19 -108 15 -91L4 -96L-8 -94Z" fill={dark} />
           <path d="M10 -99L15 -93V-83L10 -78Z" fill="#101a28" opacity=".13" />

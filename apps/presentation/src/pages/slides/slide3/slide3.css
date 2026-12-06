@@ -1,1 +1,10 @@
-.slide3 { --scene-color: #294569; }
+/* file-path: apps/presentation/src/pages/slides/slide3/slide3.css */
+.slide3 { --scene-color: #172b45; }
+.slide3 .scene-overlay {
+  background: linear-gradient(180deg, #101a28a6 0%, #101a2866 36%, #101a2833 67%, #101a281c 100%);
+}
+.slide3 .scene-inner h1 { text-shadow: 0 2px 8px #101a28b3; }
+.presentation-shell[data-scroll-mode="flow"] .slide3 .laboratory-scene {
+  height: min(56.25vw, 100svh);
+  mask-image: linear-gradient(#000 0 88%, transparent 100%);
+}

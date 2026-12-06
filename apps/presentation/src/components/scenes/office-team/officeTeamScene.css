@@ -1,0 +1,6 @@
+/* file-path: apps/presentation/src/components/scenes/office-team/officeTeamScene.css */
+/* No autonomous CSS motion: the meeting has a single local GSAP timeline. */
+.office-team-scene [data-office-board-stroke] {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

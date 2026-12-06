@@ -1,0 +1,3 @@
+/* file-path: apps/presentation/src/components/scenes/unexpected-office/unexpectedOfficeScene.css */
+/* All panic movement is owned by one scoped GSAP loop; the lab stays still. */
+.unexpected-office-scene [data-sv-asset="screen-damage"] { stroke-linecap: round; }

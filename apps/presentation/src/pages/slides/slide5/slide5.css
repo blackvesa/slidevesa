@@ -1,1 +1,10 @@
-.slide5 { --scene-color: #594535; }
+/* file-path: apps/presentation/src/pages/slides/slide5/slide5.css */
+.slide5 { --scene-color: #172b45; }
+.slide5 .scene-overlay {
+  background: linear-gradient(180deg, #101a28a6 0%, #101a2866 36%, #101a2833 67%, #101a281c 100%);
+}
+.slide5 .scene-inner h1 { text-shadow: 0 2px 8px #101a28b3; }
+.presentation-shell[data-scroll-mode="flow"] .slide5 .unexpected-office-scene {
+  height: min(56.25vw, 100svh);
+  mask-image: linear-gradient(#000 0 88%, transparent 100%);
+}

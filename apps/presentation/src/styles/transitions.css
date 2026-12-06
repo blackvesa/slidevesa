@@ -1,32 +1,28 @@
 /* file-path: apps/presentation/src/styles/transitions.css */
-/* These styles own only the live visual wrappers and temporary anchor order.
-   No transform is applied to a GSAP pin, its spacer, or the scene anchor. */
+/* Real document-flow passage; no pin, sticky element, scroll compensation,
+   stage overflow override, or transform on either live slide. */
+.gallery-passage {
+  display: none;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  height: var(--scene-viewport, 100vh);
+  overflow: clip;
+  background: #303941;
+  pointer-events: none;
+}
+.gallery-passage__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 46%;
+  transform: scale(var(--gallery-zoom, 1));
+}
 @media (prefers-reduced-motion: no-preference) {
-  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role="incoming"] {
-    z-index: 1;
-  }
-  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role="outgoing"] {
-    z-index: 2;
-  }
-  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role] .scene-stage {
-    /* GSAP may have copied the original clip value into its pin styles. */
-    overflow: visible !important;
-  }
-  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role] .scene-visual {
-    transform: translateY(var(--transition-y, 0px));
-  }
-  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role="outgoing"] .scene-surface {
-    transform-origin: left center;
-    transform: perspective(var(--transition-perspective, 1500px)) rotateY(var(--transition-angle, 0deg));
-    backface-visibility: hidden;
-  }
-  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] .presentation-shell__scene[data-transition-role="outgoing"] .scene-surface::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 40;
-    pointer-events: none;
-    background: linear-gradient(90deg, #000 0%, #0000 36%, #000 100%);
-    opacity: var(--transition-shade, 0);
+  .presentation-shell[data-scroll-mode="motion"] > .gallery-passage {
+    display: block;
   }
 }
+/* In flow and reduced-motion modes, omit decorative travel entirely.
+   The geometry-ready flag intentionally does not control passage height. */

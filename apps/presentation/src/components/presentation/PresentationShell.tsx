@@ -1,5 +1,5 @@
 // file-path: apps/presentation/src/components/presentation/PresentationShell.tsx
-import { useCallback, useRef } from 'react'
+import { Fragment, useCallback, useRef } from 'react'
 import { SLIDES } from '../../config/slides.config'
 import type { SlideDefinition } from '../../types/presentation.types'
 import type { SceneRegistry } from '../../engine/sceneRegistry'
@@ -7,6 +7,7 @@ import { useSlideTimeline } from '../../hooks/useSlideTimeline'
 import { useSceneActivity } from '../../hooks/useSceneActivity'
 import FloatingNavigation from '../navigation/FloatingNavigation'
 import SceneMotionProvider from '../scenes/shared/SceneMotionProvider'
+import GalleryPassage from './GalleryPassage'
 import './PresentationShell.css'
 import '../../styles/presentation.css'
 
@@ -49,7 +50,15 @@ export default function PresentationShell({ activeSlideIndex, registerSection, r
   return (
     <SceneMotionProvider root={root} activeSlideIndex={activeSlideIndex} isNavigating={isNavigating} reducedMotion={reducedMotion}>
       <main ref={root} className="presentation-shell" aria-label="PermittaPortal presentation" lang="en">
-        {SLIDES.map((slide) => <Scene key={slide.id} slide={slide} registerSection={registerSection} active={active === slide.index} />)}
+        {SLIDES.map((slide, index) => {
+          const next = SLIDES[index + 1]
+          return (
+            <Fragment key={slide.id}>
+              <Scene slide={slide} registerSection={registerSection} active={active === slide.index} />
+              {next && <GalleryPassage from={slide.index} to={next.index} />}
+            </Fragment>
+          )
+        })}
         <FloatingNavigation activeSlideIndex={activeSlideIndex} onPrevious={onPrevious} onNext={onNext} onHome={onHome} />
       </main>
     </SceneMotionProvider>

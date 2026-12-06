@@ -2,11 +2,14 @@
 import type { GeometrySnapshot } from '../engine/sceneRegistry'
 
 export interface TransitionPreset {
-  readonly id: 'perspective-page-turn'
+  readonly id: 'white-cube-gallery'
+  /** In-flow passage only. Together with the native stage exit this is 200vh. */
   readonly distanceVh: number
   readonly perspectiveRatio: number
-  readonly rotationDegrees: number
-  readonly shadeMax: number
+  readonly minimumScale: number
+  readonly panelSpacingRatio: number
+  readonly zoomOutEnd: number
+  readonly travelEnd: number
   readonly tolerancePx: number
 }
 
@@ -26,10 +29,8 @@ export interface TransitionSceneRef {
 
 export interface TransitionFrame {
   readonly progress: number
-  readonly outgoingY: number
-  readonly incomingY: number
-  readonly rotation: number
-  readonly shade: number
+  readonly cameraX: number
+  readonly cameraZ: number
 }
 
 export interface TransitionBridge {

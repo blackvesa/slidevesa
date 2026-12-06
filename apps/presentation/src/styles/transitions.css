@@ -1,28 +1,210 @@
 /* file-path: apps/presentation/src/styles/transitions.css */
-/* Real document-flow passage; no pin, sticky element, scroll compensation,
-   stage overflow override, or transform on either live slide. */
+/* V1's measured normal-flow distance stays intact; no extra pin or scroll writer. */
 .gallery-passage {
   display: none;
   position: relative;
-  isolation: isolate;
   width: 100%;
   min-width: 0;
   height: var(--scene-viewport, 100vh);
   overflow: clip;
-  background: #303941;
+  background: #f5f6f5;
+  color: #525960;
   pointer-events: none;
 }
-.gallery-passage__art {
-  display: block;
-  width: 100%;
+.gallery-passage__fallback {
   height: 100%;
-  transform-origin: 50% 46%;
-  transform: scale(var(--gallery-zoom, 1));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  font-size: clamp(12px, 1.2vw, 20px);
+  letter-spacing: .12em;
 }
+.gallery-passage__fallback strong { font-size: clamp(32px, 7vw, 90px); font-weight: 500; color: #969fa7; }
+
+/* Exactly one fixed decorative viewport. It has no effect on document layout.
+   Keep clipping OUTSIDE the preserve-3d world to avoid flattening its planes.
+   Visibility instead of display:none keeps its box measurable during prepare. */
+.gallery-view {
+  --gallery-width: 100vw;
+  --gallery-height: 100vh;
+  --gallery-perspective: 150vh;
+  --gallery-spacing: 128vw;
+  --gallery-camera-x: 0px;
+  --gallery-camera-z: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: clip;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  background: #f5f5f3;
+  color: #333b45;
+  user-select: none;
+}
+.gallery-view__perspective {
+  position: absolute;
+  inset: 0;
+  perspective: var(--gallery-perspective);
+  perspective-origin: 50% 50%;
+}
+.gallery-world {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  transform: translate3d(var(--gallery-camera-x), 0, var(--gallery-camera-z));
+}
+.gallery-view[data-gallery-active="true"] .gallery-world { will-change: transform; }
+
+/* Rectangular white cube: the front wall and the two exhibits are parallel.
+   All coordinates are relative to one measured live surface, not 100vw. */
+.gallery-world__wall,
+.gallery-world__floor,
+.gallery-world__ceiling {
+  position: absolute;
+  left: calc(-1.75 * var(--gallery-width));
+  width: calc(4.78 * var(--gallery-width));
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+}
+.gallery-world__wall {
+  top: calc(50% - .9 * var(--gallery-height));
+  height: calc(1.8 * var(--gallery-height));
+  background: linear-gradient(180deg, #e4e6e8, #fff 20%, #fcfcfc 83%, #e9e9e7);
+  border-bottom: 3px solid #c9cccd;
+  transform: translateZ(-3px);
+}
+.gallery-world__floor {
+  top: calc(50% + .9 * var(--gallery-height));
+  height: calc(3.05 * var(--gallery-height));
+  background:
+    repeating-linear-gradient(0deg, #bcc2c52b 0 1px, transparent 1px calc(.34 * var(--gallery-height))),
+    repeating-linear-gradient(90deg, #b8bec52b 0 1px, transparent 1px calc(.42 * var(--gallery-height))),
+    linear-gradient(180deg, #e9ebeb, #d5d9da 16%, #edf0ef 100%);
+  transform: rotateX(90deg);
+  backface-visibility: visible;
+}
+.gallery-world__ceiling {
+  top: calc(50% - .9 * var(--gallery-height));
+  height: calc(3.05 * var(--gallery-height));
+  background: repeating-linear-gradient(90deg, #d9dcde 0 2px, #f8f9fa 2px calc(.64 * var(--gallery-width)));
+  transform: rotateX(90deg);
+  backface-visibility: visible;
+}
+.gallery-world__side {
+  width: calc(3.05 * var(--gallery-height));
+  background: linear-gradient(90deg, #d6dade, #f8f9fa 45%, #fff);
+  transform-origin: 0 50%;
+  backface-visibility: visible;
+}
+.gallery-world__side--left { transform: rotateY(-90deg); }
+.gallery-world__side--right { left: calc(3.03 * var(--gallery-width)); transform: rotateY(-90deg); }
+
+/* At both endpoints the artwork face is exactly the live slide size and Z=0.
+   The frame is outside the face, never overlays the slide pixels. */
+.gallery-exhibit {
+  position: absolute;
+  inset: 0;
+  width: var(--gallery-width);
+  height: var(--gallery-height);
+  transform-style: preserve-3d;
+}
+.gallery-exhibit--from { transform: translateX(0); }
+.gallery-exhibit--to { transform: translateX(var(--gallery-spacing)); }
+.gallery-exhibit__frame {
+  position: absolute;
+  inset: 0;
+  outline: 4px solid #e3e5e7;
+  box-shadow: 0 0 0 1px #b4bac0, 0 14px 32px #333b4533;
+  transform: translateZ(0);
+  background: #1c2736;
+}
+.gallery-exhibit__proxy { position: absolute; inset: 0; overflow: clip; }
+.gallery-proxy-scene { width: 100%; color: var(--color-foreground); }
+/* Mirror the one heading rule whose live selector is deliberately not cloned. */
+.gallery-proxy-scene h1 {
+  max-width: 100%;
+  font-size: clamp(2rem, 4.5vw, 5rem);
+  line-height: 1.12;
+  font-weight: 650;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.gallery-proxy-scene, .gallery-proxy-scene * {
+  animation: none !important;
+  transition: none !important;
+}
+.gallery-exhibit__label {
+  position: absolute;
+  top: calc(100% + .075 * var(--gallery-height));
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(18px, 1.75vw, 34px);
+  font-weight: 500;
+  letter-spacing: .07em;
+  white-space: nowrap;
+  transform: translateZ(1px);
+}
+.gallery-exhibit__lights {
+  position: absolute;
+  left: 21%; right: 21%;
+  bottom: calc(100% + .20 * var(--gallery-height));
+  height: calc(.015 * var(--gallery-height));
+  border-radius: 8px;
+  background: #b0b8bf;
+  display: flex;
+  justify-content: space-around;
+  transform: translateZ(calc(.09 * var(--gallery-height)));
+}
+.gallery-exhibit__lights i {
+  width: calc(.035 * var(--gallery-height));
+  height: calc(.055 * var(--gallery-height));
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(90deg, #bfc5c9, #fff 45%, #d3d7da);
+  box-shadow: 0 4px 8px #84909a33;
+}
+.gallery-exhibit__wash {
+  position: absolute;
+  left: 8%; right: 8%;
+  bottom: 100%;
+  height: calc(.29 * var(--gallery-height));
+  background: radial-gradient(ellipse at 50% 100%, #fff, #ffffff80 52%, transparent 75%);
+  transform: translateZ(-1px);
+}
+
+/* Art is intentionally a static sculptural SVG on a foreground plane: true
+   spatial parallax of the plane, shaded 2.5D craft within it, no WebGL mesh. */
+.gallery-art-position {
+  position: absolute;
+  left: calc(50% + .5 * var(--gallery-spacing));
+  top: calc(50% + .9 * var(--gallery-height));
+  width: min(calc(.23 * var(--gallery-width)), calc(.43 * var(--gallery-height)));
+  height: calc(.76 * var(--gallery-height));
+  transform: translate3d(-50%, -100%, calc(.23 * var(--gallery-height)));
+  transform-style: preserve-3d;
+}
+.gallery-art-position__piece { position: absolute; inset: 0; display: none; }
+.gallery-art-position__piece svg { width: 100%; height: 100%; overflow: visible; }
+.gallery-art-position__shadow {
+  position: absolute;
+  left: 3%; bottom: 0;
+  width: 94%; height: 35%;
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg) translateY(50%);
+  background: radial-gradient(ellipse, #424b5642, transparent 70%);
+}
+.gallery-view[data-gallery-pair="1"] [data-gallery-art="1"],
+.gallery-view[data-gallery-pair="2"] [data-gallery-art="2"],
+.gallery-view[data-gallery-pair="3"] [data-gallery-art="3"],
+.gallery-view[data-gallery-pair="4"] [data-gallery-art="4"],
+.gallery-view[data-gallery-pair="5"] [data-gallery-art="5"] { display: block; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .presentation-shell[data-scroll-mode="motion"] > .gallery-passage {
-    display: block;
-  }
+  .presentation-shell[data-scroll-mode="motion"] > .gallery-passage { display: block; }
+  .presentation-shell[data-scroll-mode="motion"][data-geometry-ready="true"] > .gallery-view[data-gallery-active="true"] { visibility: visible; opacity: 1; }
 }
-/* In flow and reduced-motion modes, omit decorative travel entirely.
-   The geometry-ready flag intentionally does not control passage height. */
+/* flow, failed fit, reduced motion and geometry invalidation are safe by default. */

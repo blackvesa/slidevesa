@@ -8,6 +8,7 @@ import { useSceneActivity } from '../../hooks/useSceneActivity'
 import FloatingNavigation from '../navigation/FloatingNavigation'
 import SceneMotionProvider from '../scenes/shared/SceneMotionProvider'
 import GalleryPassage from './GalleryPassage'
+import GalleryViewport from './GalleryViewport'
 import './PresentationShell.css'
 import '../../styles/presentation.css'
 
@@ -59,6 +60,7 @@ export default function PresentationShell({ activeSlideIndex, registerSection, r
             </Fragment>
           )
         })}
+        <GalleryViewport />
         <FloatingNavigation activeSlideIndex={activeSlideIndex} onPrevious={onPrevious} onNext={onNext} onHome={onHome} />
       </main>
     </SceneMotionProvider>

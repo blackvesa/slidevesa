@@ -2,13 +2,14 @@
 import SlideSection from '../../../components/presentation/SlideSection'
 import OldFactoryScene from '../../../components/scenes/old-factory/OldFactoryScene'
 import { slide1Content } from '../../../content/slide1.content'
+import { sceneCopy } from '../../../content/presentation.content'
 import './slide1.css'
 
 export default function Slide1() {
   return (
     <SlideSection
       id="slide1"
-      title="Problem Analysis"
+      title={sceneCopy.slide1.title}
       steps={slide1Content}
       background={<OldFactoryScene />}
       effects={<></>}

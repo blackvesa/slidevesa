@@ -11,17 +11,17 @@ interface FloatingNavigationProps {
 
 export default function FloatingNavigation({ activeSlideIndex, onPrevious, onNext, onHome }: FloatingNavigationProps) {
   return (
-    <nav className="floating-navigation" aria-label="Presentation navigation" data-decorative-motion>
-      <span className="floating-navigation__counter" aria-label={`Slide ${activeSlideIndex} of ${SLIDE_COUNT}`}>
+    <nav className="floating-navigation" aria-label="Sunum navigasyonu" data-decorative-motion>
+      <span className="floating-navigation__counter" aria-label={`Slayt ${activeSlideIndex} / ${SLIDE_COUNT}`}>
         {String(activeSlideIndex).padStart(2, '0')} / {String(SLIDE_COUNT).padStart(2, '0')}
       </span>
-      <button type="button" aria-label="Previous slide" title="Previous slide" disabled={activeSlideIndex <= 1} onClick={onPrevious}>
+      <button type="button" aria-label="Önceki slayt" title="Önceki slayt" disabled={activeSlideIndex <= 1} onClick={onPrevious}>
         <ChevronLeft size={22} aria-hidden="true" />
       </button>
-      <button type="button" aria-label="Back to homepage" title="Back to homepage" onClick={onHome}>
+      <button type="button" aria-label="Ana sayfaya dön" title="Ana sayfaya dön" onClick={onHome}>
         <House size={21} aria-hidden="true" />
       </button>
-      <button type="button" aria-label="Next slide" title="Next slide" disabled={activeSlideIndex >= SLIDE_COUNT} onClick={onNext}>
+      <button type="button" aria-label="Sonraki slayt" title="Sonraki slayt" disabled={activeSlideIndex >= SLIDE_COUNT} onClick={onNext}>
         <ChevronRight size={22} aria-hidden="true" />
       </button>
     </nav>

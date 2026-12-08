@@ -8,7 +8,7 @@ An interactive web presentation experience for the PermittaPortal leave manageme
 
 Sprint 5 — Placeholder Integration & Foundation QA: runtime accepted by the Product Owner. This documentation checkpoint is authorized only after owner confirmation of foundation preview, production release, live acceptance and the recorded evidence limitations.
 
-Sprint 6 — Real Presentation Content Integration is next, after remote verification of the documentation checkpoint and the annotated `v0.1.0-foundation` tag (Gate C).
+Sprint 5.5 gallery runtime and documentation closure are recorded in [Sprint5.5.md](docs/Sprint5.5.md). Sprint 6 introduces the approved Turkish presentation copy; manual acceptance, final visual asset integration and release remain pending.
 
 | Sprint / Gate | Status |
 |---|---|
@@ -20,9 +20,10 @@ Sprint 6 — Real Presentation Content Integration is next, after remote verific
 | Gate A — Foundation | PASSED |
 | Gate B — Presentation Engine | PASSED |
 | Sprint 4 — Layered 2.5D Scene Production | PASSED |
-| Sprint 5 — Placeholder Integration & Foundation QA | PASSED — owner acceptance; closure verification required |
-| Gate C — Foundation Acceptance | Owner accepted; final remote closure/tag verification required |
-| Sprint 6 — Real Presentation Content Integration | NEXT — after Gate C |
+| Sprint 5 — Placeholder Integration & Foundation QA | PASSED — owner acceptance and remote closure verified |
+| Gate C — Foundation Acceptance | PASSED — owner accepted; annotated foundation tag verified |
+| Sprint 5.5 — Spatial Gallery | PASSED — owner acceptance and remote documentation closure |
+| Sprint 6 — Real Presentation Content Integration | Text implementation candidate — manual acceptance and final images pending |
 
 Accepted Sprint 5 runtime: [`cf5330d8e6d281913ef2eedbed5bb7edf0f41d39`](https://github.com/blackvesa/slidevesa/commit/cf5330d8e6d281913ef2eedbed5bb7edf0f41d39). See [Sprint 5 completion report](docs/Sprint5.md) for acceptance, evidence boundaries and the foundation tag procedure. The annotated tag is intended to point to the documentation closure commit, not the runtime parent.
 
@@ -41,8 +42,8 @@ A monorepo-ready modular frontend monolith in `apps/presentation`.
 - GSAP ScrollTrigger provides reversible, weighted content timelines.
 - Scene geometry and navigation readiness are coordinated through a central registry.
 - Background, effects, overlay and foreground content are independently structured.
-- Full-scene 3D Perspective Page Turn transitions connect all five adjacent scene boundaries.
-- Scene transitions use deterministic, reversible native scroll progress with a 100vh target distance.
+- Five spatial gallery transitions connect the six presentation scenes.
+- Scene transitions use deterministic, reversible native scroll progress with a 200vh measured target distance (100vh native stage exit + 100vh gallery passage).
 - Toolbar and keyboard navigation retain instant placement behavior.
 - Visual carrier and surface wrappers isolate transition transforms from pinned stage geometry.
 - Transition rendering integrates with the existing navigation frame and registry lifecycle.
@@ -51,8 +52,8 @@ A monorepo-ready modular frontend monolith in `apps/presentation`.
 - Seven production visual scenes: cinematic homepage, old factory, modern factory, software laboratory, office team, unexpected office and celebration.
 - Shared 1600×900 isometric SVG artwork and local CSS/GSAP motion are coordinated by the accepted scene activity contract. Slides 3–5 use a common finite camera entry and coordinated local loops.
 - LaboratoryWorld is shared by Slides 3 and 5; ModernFactoryWorld is shared by Slides 2 and 6. Decorative animations do not own scroll geometry or routing.
-- Ten placeholder content steps, forty bullets and ten square image slots across Slides 1–5; two equally weighted steps per slide, alternating image/text placement. Five content pins retain a 170vh target each; the closing slide has no pin. The engine remains data-driven.
-- Visible headings and paragraphs are omitted from the standard placeholder cards; semantic slide headings and optional content fields remain available.
+- Ten real-copy content steps, forty approved Turkish bullets and ten square image slots across Slides 1–5; two equally weighted steps per slide, alternating image/text placement. Five content pins retain a 170vh target each; the closing slide has no pin. The engine remains data-driven.
+- Visible Turkish slide/card headings, captions and takeaway copy use natural sizing. Planned visual captions identify the temporary placeholder images; no final visual asset is supplied by the text package.
 
 ## Local development
 
@@ -84,7 +85,9 @@ Firebase Hosting target: `presentation`. Live URL: https://sunumvesacons.web.app
 - [Sprint 3.5 — 3D Scene Transition Engine](docs/Sprint3.5.md)
 - [Sprint 4 — Layered 2.5D Scene Production](docs/Sprint4.md)
 - [Sprint 5 — Placeholder Integration & Foundation QA](docs/Sprint5.md)
+- [Sprint 5.5 — Spatial Gallery & Rendering Optimization](docs/Sprint5.5.md)
+- [Sprint 6 — Turkish Content Handoff](docs/Sprint6-Handoff.md)
 
 ## Project scope
 
-SlideVesa is a standalone presentation application. The actual PermittaPortal backend, database, authentication and business logic are not included in this repository. Real presentation copy and images belong to Sprint 6, after foundation acceptance.
+SlideVesa is a standalone presentation application. The actual PermittaPortal backend, database, authentication and business logic are not included in this repository. Sprint 6 introduces real presentation copy; final images and deployment acceptance are separate pending steps.

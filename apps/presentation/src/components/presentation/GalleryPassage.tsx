@@ -9,7 +9,7 @@ export default function GalleryPassage({ from, to }: Props) {
   return (
     <div className="gallery-passage" data-gallery-from={from} data-gallery-to={to} aria-hidden="true">
       <div className="gallery-passage__fallback">
-        <span>PERMITTAPORTAL · GALLERY</span>
+        <span>PERMITTAPORTAL · GALERİ</span>
         <strong>{String(from).padStart(2, '0')} — {String(to).padStart(2, '0')}</strong>
         <span>{SLIDES[to - 1]?.title}</span>
       </div>

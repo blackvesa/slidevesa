@@ -5,6 +5,7 @@ import { homepageContent } from '../../content/homepage.content'
 import { useHomepageMotion } from '../../hooks/useSceneMotion'
 import '../../components/scenes/shared/sceneVisuals.css'
 import './homepage.css'
+import '../../styles/presentation-copy.css'
 
 interface HomepageProps { onStart: () => void }
 
@@ -297,17 +298,22 @@ export default function Homepage({ onStart }: HomepageProps) {
         </div>
         <div className="homepage__intro">
           <div className="homepage__heading">
+            <p className="homepage__eyebrow">{homepageContent.eyebrow}</p>
             <h1 id="homepage-title" tabIndex={-1} className="homepage__title">
               <span className="homepage__title-main">{homepageContent.title}</span>
-              <span className="homepage__title-secondary">{homepageContent.subtitle}</span>
             </h1>
+            <p className="homepage__subtitle">{homepageContent.subtitle}</p>
+            <dl className="homepage__metrics">{homepageContent.metrics.map((metric) => <div key={metric.label}>
+              <dt>{metric.label}</dt><dd>{metric.value}</dd>
+            </div>)}</dl>
+            <p className="homepage__date">{homepageContent.date}</p>
             <p className="homepage__author">{homepageContent.author}</p>
           </div>
         </div>
       </section>
       <button className="homepage__start" type="button" onClick={start} onPointerEnter={hover} onPointerLeave={unhover} onFocus={focus} onBlur={blur} onPointerDown={startPointer} onPointerMove={checkPointer} onPointerUp={checkPointer} onPointerCancel={cancelPointer}>
         <WaveLayers />
-        <span className="homepage__cta sv-motion" data-decorative-motion="" lang="en">
+        <span className="homepage__cta sv-motion" data-decorative-motion="" lang="tr">
           <span>{homepageContent.start}</span>
           <svg className="homepage__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </span>

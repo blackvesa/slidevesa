@@ -50,7 +50,7 @@ export default function PresentationShell({ activeSlideIndex, registerSection, r
   const active = useSceneActivity(activeSlideIndex, isNavigating, reducedMotion)
   return (
     <SceneMotionProvider root={root} activeSlideIndex={activeSlideIndex} isNavigating={isNavigating} reducedMotion={reducedMotion}>
-      <main ref={root} className="presentation-shell" aria-label="PermittaPortal presentation" lang="en">
+      <main ref={root} className="presentation-shell" aria-label="PermittaPortal sunumu" lang="tr">
         {SLIDES.map((slide, index) => {
           const next = SLIDES[index + 1]
           return (

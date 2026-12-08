@@ -8,6 +8,8 @@ export interface ContentStepData {
   readonly bullets?: readonly string[]
   readonly image?: string
   readonly imageAlt?: string
+  readonly imageCaption?: string
+  readonly bulletRoleLabels?: readonly string[]
   readonly layout?: ContentLayout
   readonly scrollWeight?: number
 }

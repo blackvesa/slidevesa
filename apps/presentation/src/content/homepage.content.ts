@@ -1,7 +1,7 @@
 // file-path: apps/presentation/src/content/homepage.content.ts
 export const homepageContent = {
   title: 'TEKNİK MÜLAKAT',
-  subtitle: 'İzin Yönetiminde Dijital Dönüşüm',
+  subtitle: 'İZİN YÖNETİMİNDE DİJİTAL DÖNÜŞÜM',
   date: '9 Aralık 2026 | 10:30',
   author: 'H. Kutay Önder',
   start: 'BAŞLA',

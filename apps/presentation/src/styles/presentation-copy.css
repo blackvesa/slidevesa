@@ -98,3 +98,9 @@
   .homepage .homepage__title-main { font-size: clamp(1.65rem, 7.2vw, 2.75rem); }
   .homepage .homepage__title-secondary { font-size: clamp(1.3rem, 5.6vw, 2.2rem); }
 }
+
+/* file-path: apps/presentation/src/styles/presentation-copy.css */
+
+.slide6 .scene-inner.scene-inner--real-copy {
+  gap: clamp(24px, 5vh, 56px);
+}

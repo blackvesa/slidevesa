@@ -8,19 +8,8 @@ export const sceneCopy = {
   slide6: { title: 'TEŞEKKÜR EDERİM', tagline: '' },
 } as const
 
-export const productCopy = {
-  name: 'PermittaPortal',
-  subtitle: 'Bütünleşik İzin Yönetimi Modülü',
-  concept: 'ERP sistemleriyle bütünleşmek üzere tasarlanan kavramsal çözüm',
-} as const
-
-export const closingCopy = {
-  name: 'PermittaPortal',
-  subtitle: 'Bütünleşik İzin Yönetimi',
-  roles: [
-    { title: 'Çalışan İçin', description: 'Şeffaflık ve kolay erişim' },
-    { title: 'Yönetici İçin', description: 'Doğru ve hızlı karar' },
-    { title: 'İnsan Kaynakları İçin', description: 'Denetlenebilir süreçler' },
-  ],
-  takeaway: 'Daha az manuel işlem. Daha güvenilir veri. Daha verimli iş süreçleri.',
+export const closingLinks = {
+  permitta: { href: 'https://github.com/blackvesa/slidevesa', label: 'PermittaPortal GitHub deposu (yeni sekmede açılır)' },
+  website: { href: 'https://www.kutayonder.com/', label: 'H. Kutay Önder kişisel web sitesi (yeni sekmede açılır)' },
+  vesacons: { href: 'https://www.vesacons.com/', label: 'Vesacons web sitesi (yeni sekmede açılır)' },
 } as const

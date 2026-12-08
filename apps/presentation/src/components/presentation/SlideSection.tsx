@@ -1,7 +1,8 @@
 // file-path: apps/presentation/src/components/presentation/SlideSection.tsx
 import type { ReactNode } from 'react'
 import type { ContentStepData } from '../../types/content.types'
-import { closingCopy, productCopy, sceneCopy } from '../../content/presentation.content'
+import { sceneCopy } from '../../content/presentation.content'
+import ClosingLogos from './ClosingLogos'
 import SceneOverlay from './SceneOverlay'
 import SlideContent from '../content/SlideContent'
 import '../../styles/transitions.css'
@@ -28,15 +29,10 @@ export default function SlideSection({ id, title, steps, background, effects }: 
           <div className="scene-inner scene-inner--real-copy" data-scene-inner>
             <header className="scene-copy__header">
               <h1 id={`${id}-title`} tabIndex={-1} className={contentSlide ? 'scene-title--content' : undefined}>{title}</h1>
-              {id === 'slide2' && <p className="scene-copy__product"><strong>{productCopy.name} — {productCopy.subtitle}</strong><span>{productCopy.concept}</span></p>}
             </header>
             {steps.length > 0 && <SlideContent steps={steps} />}
             {contentSlide && tagline && <p className="scene-copy__tagline">{tagline}</p>}
-            {id === 'slide6' && <div className="closing-copy">
-              <p className="closing-copy__brand"><strong>{closingCopy.name}</strong><span>{closingCopy.subtitle}</span></p>
-              <div className="closing-copy__roles">{closingCopy.roles.map((role) => <div key={role.title}><strong>{role.title}</strong><span>{role.description}</span></div>)}</div>
-              <p className="closing-copy__takeaway">{closingCopy.takeaway}</p>
-            </div>}
+            {id === 'slide6' && <ClosingLogos />}
           </div>
         </div>
       </div>

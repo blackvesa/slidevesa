@@ -298,14 +298,10 @@ export default function Homepage({ onStart }: HomepageProps) {
         </div>
         <div className="homepage__intro">
           <div className="homepage__heading">
-            <p className="homepage__eyebrow">{homepageContent.eyebrow}</p>
             <h1 id="homepage-title" tabIndex={-1} className="homepage__title">
               <span className="homepage__title-main">{homepageContent.title}</span>
+              <span className="homepage__title-secondary">{homepageContent.subtitle}</span>
             </h1>
-            <p className="homepage__subtitle">{homepageContent.subtitle}</p>
-            <dl className="homepage__metrics">{homepageContent.metrics.map((metric) => <div key={metric.label}>
-              <dt>{metric.label}</dt><dd>{metric.value}</dd>
-            </div>)}</dl>
             <p className="homepage__date">{homepageContent.date}</p>
             <p className="homepage__author">{homepageContent.author}</p>
           </div>

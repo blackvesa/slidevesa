@@ -33,7 +33,7 @@ export function writeRoute(route: PresentationRoute, action: HistoryAction): voi
 }
 
 export function getRouteTitle(route: PresentationRoute): string {
-  if (route.kind === 'home') return 'SlideVesa | PermittaPortal'
+  if (route.kind === 'home') return 'VESACONS'
   if (route.kind === 'not-found') return '404 - Page not found | SlideVesa'
   return `${route.slide.title} | SlideVesa`
 }
